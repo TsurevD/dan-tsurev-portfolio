@@ -2,19 +2,17 @@
 
 :root {
   --bg-obsidian: #09090d;
-  --bg-surface: #0e1017;
-  --bg-elevated: #141722;
+  --bg-surface: #0d0f15;
+  --bg-elevated: #12151e;
   --cobalt: #245bff;
   --cobalt-bright: #397bff;
-  --cobalt-glow: rgba(36, 91, 255, 0.38);
-  --cobalt-hairline: rgba(57, 123, 255, 0.28);
   --ink-primary: #f5f7ff;
   --ink-muted: #9296a5;
-  --ink-subtle: rgba(146, 150, 165, 0.65);
-  --border-subtle: rgba(245, 247, 255, 0.09);
+  --border-hairline: rgba(245, 247, 255, 0.085);
   --border-strong: rgba(245, 247, 255, 0.18);
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Onest', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Onest', 'Inter', system-ui, -apple-system, sans-serif;
   --font-hebrew: 'Heebo', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
@@ -48,6 +46,10 @@
   font-family: var(--font-display);
 }
 
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
 .font-hebrew {
   font-family: var(--font-hebrew);
 }
@@ -56,59 +58,42 @@
   font-family: var(--font-mono);
 }
 
-/* Subtle organic film grain overlay — zero layout cost */
+/* Tactile analog film grain — subtle editorial texture */
 .grain-overlay {
   pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: 60;
-  opacity: 0.038;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 220px 220px;
+  background-size: 200px 200px;
 }
 
-/* Subtle architectural grid background */
+/* Architectural Swiss grid lines */
 .editorial-grid {
   background-image:
-    linear-gradient(to right, rgba(245, 247, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 247, 255, 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
+    linear-gradient(to right, rgba(245, 247, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 247, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-/* Selective glassmorphism surface */
-.glass-panel {
-  background: linear-gradient(155deg, rgba(20, 23, 34, 0.72), rgba(9, 9, 13, 0.62));
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border: 1px solid var(--border-subtle);
+/* Matte dark surface (replaces generic glowing SaaS glass soup) */
+.surface-matte {
+  background-color: #0c0e14;
+  border: 1px solid var(--border-hairline);
 }
 
-.glass-panel-cobalt {
-  background: linear-gradient(155deg, rgba(20, 29, 54, 0.58), rgba(9, 9, 13, 0.76));
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  border: 1px solid var(--cobalt-hairline);
+.surface-elevated {
+  background-color: #10131c;
+  border: 1px solid rgba(245, 247, 255, 0.11);
 }
 
-/* Animated cobalt mesh gradient */
-@keyframes cobaltDrift {
-  0% {
-    transform: translate3d(-4%, -2%, 0) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(4%, 3%, 0) scale(1.09);
-    opacity: 0.78;
-  }
-  100% {
-    transform: translate3d(-4%, -2%, 0) scale(1);
-    opacity: 0.55;
-  }
-}
-
-.animate-cobalt-drift {
-  animation: cobaltDrift 16s ease-in-out infinite;
+.nav-glass {
+  background: rgba(9, 9, 13, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 @keyframes marqueeScroll {
@@ -123,14 +108,13 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 34s linear infinite;
+  animation: marqueeScroll 36s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Shimmer / scan line for interactive project previews */
 @keyframes scanBeam {
   0% {
     transform: translateY(-100%);
@@ -144,71 +128,28 @@
   animation: scanBeam 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.82);
-    opacity: 0.75;
-  }
-  100% {
-    transform: scale(1.75);
-    opacity: 0;
-  }
-}
-
-.animate-pulse-ring {
-  animation: pulseRing 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes floatKeyword {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0);
-  }
-}
-
-.animate-float-slow {
-  animation: floatKeyword 7s ease-in-out infinite;
-}
-
-/* Custom focus visibility */
 :focus-visible {
   outline: 2px solid var(--cobalt-bright);
   outline-offset: 3px;
 }
 
-/* Reduce motion respect */
 @media (prefers-reduced-motion: reduce) {
-  .animate-cobalt-drift,
   .animate-marquee,
-  .animate-scan-beam,
-  .animate-pulse-ring,
-  .animate-float-slow {
+  .animate-scan-beam {
     animation: none !important;
   }
 }
 
-/* Subtle custom scrollbars inside studio history & drawers */
 .studio-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .studio-scroll::-webkit-scrollbar-track {
-  background: rgba(245, 247, 255, 0.03);
+  background: rgba(245, 247, 255, 0.02);
 }
 
 .studio-scroll::-webkit-scrollbar-thumb {
-  background: rgba(57, 123, 255, 0.38);
+  background: rgba(245, 247, 255, 0.16);
   border-radius: 9999px;
-}
-
-/* Text gradient helper */
-.text-electric-gradient {
-  background: linear-gradient(125deg, #f5f7ff 0%, #8eb4ff 42%, #245bff 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }

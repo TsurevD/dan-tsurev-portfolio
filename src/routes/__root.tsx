@@ -11,11 +11,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Dan Tsurev — Entrepreneur, Product Builder & AI Studio' },
+      { title: 'Dan Tsurev — Product Builder, Data & Projects' },
       {
         name: 'description',
         content:
-          'Digital headquarters of Dan Tsurev, an emerging entrepreneur based in Israel building products at the intersection of business, data, marketing, AI, and technology.',
+          'Dan Tsurev — aspiring entrepreneur and product builder in Tel Aviv working across data analytics, marketing tech, 3D printing, and AI.',
       },
       { name: 'theme-color', content: '#09090D' },
       { property: 'og:type', content: 'website' },
@@ -27,18 +27,18 @@ export const Route = createRootRoute({
       {
         property: 'og:description',
         content:
-          'Entrepreneurship × Business × Data × Marketing × AI × Technology. Explore GrooveTags, Light of Israel, Yofi3D, and Dan’s AI Creative Lab.',
+          'Projects at the intersection of data, marketing, and code: GrooveTags, Light of Israel, Yofi3D, and AI Creative Lab.',
       },
       { property: 'og:image', content: '/images/og-cover.jpg' },
       { name: 'twitter:card', content: 'summary_large_image' },
       {
         name: 'twitter:title',
-        content: 'Dan Tsurev — Entrepreneur & AI Portfolio',
+        content: 'Dan Tsurev — Product Builder & Projects',
       },
       {
         name: 'twitter:description',
         content:
-          'Digital headquarters of Dan Tsurev. Building digital and physical products from Israel.',
+          'Aspiring entrepreneur and product builder in Israel. GrooveTags, Light of Israel, Yofi3D.',
       },
     ],
     links: [
@@ -52,7 +52,7 @@ export const Route = createRootRoute({
       },
       {
         rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap',
+        href: 'https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Onest:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap',
       },
     ],
   }),

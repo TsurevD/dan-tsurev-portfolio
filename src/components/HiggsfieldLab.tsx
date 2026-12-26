@@ -2,17 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
   ArrowUpRight,
-  Calculator,
   Download,
-  Film,
-  Image as ImageIcon,
-  KeyRound,
   Loader2,
-  Lock,
   LogOut,
   RefreshCw,
-  ShieldCheck,
-  Sparkles,
   Trash2,
   XCircle,
 } from 'lucide-react'
@@ -44,7 +37,7 @@ function saveHistory(items: StudioJobRecord[]) {
   try {
     window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items.slice(0, 30)))
   } catch {
-    // Ignore storage quota errors cleanly
+    // Ignore storage quota errors
   }
 }
 
@@ -154,7 +147,6 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
     }
   }, [session?.authenticated, fetchUsage])
 
-  // Poll active queued / in_progress jobs while authenticated
   useEffect(() => {
     if (!session?.authenticated) return
     const pending = history.filter((j) => j.status === 'queued' || j.status === 'in_progress')
@@ -198,7 +190,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
             ),
           )
         } catch {
-          // Will retry on next tick
+          // Retry on next tick
         }
       }
     }
@@ -349,325 +341,272 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
         ),
       )
     } catch {
-      // Leave status unchanged if cancel call fails
+      // Keep current state if cancel request fails
     }
   }
 
   const activeJob =
     history.find((item) => item.requestId === activePreviewId) ?? history[0] ?? null
-
   const getMediaUrl = (job: StudioJobRecord | null) =>
     job?.video?.url ?? job?.images?.[0]?.url ?? null
-
   const activeMediaUrl = getMediaUrl(activeJob)
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border border-[#397BFF]/25 bg-[#0C0F18]/90 shadow-[0_32px_120px_rgba(12,24,64,0.5)]">
-      {/* Top chrome bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-white/[0.02] px-6 py-4 sm:px-8">
+    <div className="surface-matte overflow-hidden rounded-xl">
+      {/* Minimalist console top bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-3.5 sm:px-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#245BFF]/20 text-[#8EB4FF]">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <div>
-            <div className="font-display text-sm font-semibold tracking-[0.06em] text-[#F5F7FF]">
-              {copy.title}
-            </div>
-            <div className="font-mono-tech text-[10px] tracking-[0.16em] text-[#9296A5]">
-              {copy.sdkDisclosure.toUpperCase()}
-            </div>
-          </div>
+          <span
+            className={`h-2 w-2 rounded-full ${
+              session?.authenticated ? 'bg-emerald-400' : 'bg-[#9296A5]/60'
+            }`}
+          />
+          <span className="font-mono-tech text-xs text-[#C9CFE0]">{copy.sdkDisclosure}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-3">
           {session?.authenticated ? (
             <>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#397BFF]/40 bg-[#245BFF]/15 px-3.5 py-1.5 font-mono-tech text-[11px] text-[#BBD2FF]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#397BFF]" />
-                <span>
-                  {session.mode === 'owner' ? copy.connectedAsOwner : copy.connectedAsKey}
-                  {session.keyHint ? ` (${session.keyHint})` : ''}
-                </span>
+              <span className="font-mono-tech text-xs text-[#F5F7FF]">
+                {session.mode === 'owner' ? copy.connectedAsOwner : copy.connectedAsKey}
+                {session.keyHint ? ` · ${session.keyHint}` : ''}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 px-3.5 py-1.5 text-xs text-[#C9CFE0] transition hover:border-white/35 hover:text-[#F5F7FF]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-white/12 px-2.5 py-1 text-xs text-[#9296A5] transition hover:border-white/25 hover:text-[#F5F7FF]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{copy.disconnectBtn}</span>
               </button>
             </>
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-3.5 py-1.5 font-mono-tech text-[11px] text-[#9296A5]">
-              <Lock className="h-3.5 w-3.5" />
-              <span>SERVER-AUTH REQUIRED</span>
-            </span>
+            <span className="font-mono-tech text-xs text-[#9296A5]">{copy.statusLocked}</span>
           )}
         </div>
       </div>
 
       {!session?.authenticated ? (
-        <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h3 className="font-display text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
-              {copy.connectTitle}
-            </h3>
-            <p className="mt-4 text-sm leading-relaxed text-[#9296A5]">{copy.connectSubtitle}</p>
-            <div className="mt-6 rounded-2xl border border-[#397BFF]/20 bg-[#0D1326]/55 p-5">
-              <div className="font-mono-tech text-[11px] tracking-[0.16em] text-[#8EB4FF]">
-                {copy.creditsTitle.toUpperCase()}
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#C9CFE0]">
+        <div className="grid divide-y divide-white/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#F5F7FF] sm:text-2xl">
+                {copy.connectTitle}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#9296A5]">
+                {copy.connectSubtitle}
+              </p>
+            </div>
+
+            <div className="mt-8 border-t border-white/10 pt-5">
+              <div className="font-mono-tech text-[11px] text-[#9296A5]">{copy.creditsTitle}</div>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#C9CFE0]/85">
                 {copy.creditsExplanation}
               </p>
               <a
                 href={VERIFIED_LINKS.higgsfieldConsole}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#8EB4FF] transition hover:text-[#F5F7FF]"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#F5F7FF] underline decoration-white/25 underline-offset-4 transition hover:decoration-[#397BFF]"
               >
                 <span>{copy.manageBalanceLink}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
-            <p className="mt-5 text-xs leading-relaxed text-[#9296A5]/85">{copy.authNote}</p>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="glass-panel rounded-2xl p-6 sm:p-7">
-              {session && !session.encryptionReady && (
-                <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-100">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-                  <span>{copy.encryptionMissingWarning}</span>
-                </div>
-              )}
-
-              <div className="mb-6 flex rounded-full border border-white/10 bg-[#09090D] p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthTab('owner')
-                    setAuthError(null)
-                  }}
-                  className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-[11px] font-medium transition sm:px-4 sm:text-xs ${
-                    authTab === 'owner'
-                      ? 'bg-[#245BFF] text-[#F5F7FF]'
-                      : 'text-[#9296A5] hover:text-[#F5F7FF]'
-                  }`}
-                >
-                  {copy.ownerModeTab}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthTab('key')
-                    setAuthError(null)
-                  }}
-                  className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-[11px] font-medium transition sm:px-4 sm:text-xs ${
-                    authTab === 'key'
-                      ? 'bg-[#245BFF] text-[#F5F7FF]'
-                      : 'text-[#9296A5] hover:text-[#F5F7FF]'
-                  }`}
-                >
-                  {copy.apiKeyTab}
-                </button>
+          <div className="p-6 sm:p-8 lg:col-span-7">
+            {session && !session.encryptionReady && (
+              <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <span>{copy.encryptionMissingWarning}</span>
               </div>
+            )}
 
-              {authTab === 'owner' ? (
-                session?.ownerModeAvailable ? (
-                  <form onSubmit={handleOwnerLogin} className="space-y-4">
-                    <div>
-                      <label
-                        htmlFor="hf-owner-pass"
-                        className="mb-1.5 block font-mono-tech text-[11px] tracking-[0.14em] text-[#9296A5]"
-                      >
-                        {copy.ownerPassphraseLabel.toUpperCase()}
-                      </label>
-                      <input
-                        id="hf-owner-pass"
-                        type="password"
-                        required
-                        autoComplete="current-password"
-                        value={ownerPassphrase}
-                        onChange={(e) => setOwnerPassphrase(e.target.value)}
-                        placeholder={copy.ownerPassphrasePlaceholder}
-                        className="w-full rounded-xl border border-white/12 bg-[#09090D] px-4 py-3 text-sm text-[#F5F7FF] placeholder:text-[#9296A5]/50 focus:border-[#397BFF] focus:outline-none"
-                      />
-                    </div>
-                    {authError && (
-                      <div className="flex items-start gap-2 rounded-xl border border-red-400/35 bg-red-500/10 p-3 text-xs text-red-200">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                        <span>{authError}</span>
-                      </div>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={authLoading}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#245BFF] px-6 py-3 text-sm font-semibold text-[#F5F7FF] shadow-[0_0_24px_rgba(36,91,255,0.4)] transition hover:bg-[#397BFF] disabled:opacity-60"
-                    >
-                      {authLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <KeyRound className="h-4 w-4" />
-                      )}
-                      <span>{authLoading ? copy.connecting : copy.ownerUnlockBtn}</span>
-                    </button>
-                  </form>
-                ) : (
-                  <div className="rounded-xl border border-white/10 bg-[#09090D]/80 p-5 text-sm leading-relaxed text-[#9296A5]">
-                    {copy.ownerUnavailable}
-                  </div>
-                )
-              ) : (
-                <form onSubmit={handleKeyLogin} className="space-y-4">
+            <div className="mb-6 inline-flex rounded-lg border border-white/10 bg-[#09090D] p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab('key')
+                  setAuthError(null)
+                }}
+                className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium transition ${
+                  authTab === 'key'
+                    ? 'bg-white/12 text-[#F5F7FF]'
+                    : 'text-[#9296A5] hover:text-[#F5F7FF]'
+                }`}
+              >
+                {copy.apiKeyTab}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab('owner')
+                  setAuthError(null)
+                }}
+                className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium transition ${
+                  authTab === 'owner'
+                    ? 'bg-white/12 text-[#F5F7FF]'
+                    : 'text-[#9296A5] hover:text-[#F5F7FF]'
+                }`}
+              >
+                {copy.ownerModeTab}
+              </button>
+            </div>
+
+            {authTab === 'owner' ? (
+              session?.ownerModeAvailable ? (
+                <form onSubmit={handleOwnerLogin} className="max-w-md space-y-4">
                   <div>
-                    <label
-                      htmlFor="hf-key-id"
-                      className="mb-1.5 block font-mono-tech text-[11px] tracking-[0.14em] text-[#9296A5]"
-                    >
-                      {copy.keyIdLabel.toUpperCase()}
+                    <label htmlFor="hf-owner-pass" className="mb-1.5 block text-xs text-[#9296A5]">
+                      {copy.ownerPassphraseLabel}
                     </label>
                     <input
-                      id="hf-key-id"
-                      type="text"
-                      required
-                      autoComplete="off"
-                      value={keyId}
-                      onChange={(e) => setKeyId(e.target.value)}
-                      placeholder="KEY_ID from open.higgsfield.ai"
-                      className="w-full rounded-xl border border-white/12 bg-[#09090D] px-4 py-3 font-mono-tech text-xs text-[#F5F7FF] placeholder:text-[#9296A5]/50 focus:border-[#397BFF] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="hf-key-secret"
-                      className="mb-1.5 block font-mono-tech text-[11px] tracking-[0.14em] text-[#9296A5]"
-                    >
-                      {copy.keySecretLabel.toUpperCase()}
-                    </label>
-                    <input
-                      id="hf-key-secret"
+                      id="hf-owner-pass"
                       type="password"
                       required
-                      autoComplete="off"
-                      value={keySecret}
-                      onChange={(e) => setKeySecret(e.target.value)}
-                      placeholder="••••••••••••••••"
-                      className="w-full rounded-xl border border-white/12 bg-[#09090D] px-4 py-3 font-mono-tech text-xs text-[#F5F7FF] placeholder:text-[#9296A5]/50 focus:border-[#397BFF] focus:outline-none"
+                      autoComplete="current-password"
+                      value={ownerPassphrase}
+                      onChange={(e) => setOwnerPassphrase(e.target.value)}
+                      placeholder={copy.ownerPassphrasePlaceholder}
+                      className="w-full rounded-lg border border-white/12 bg-[#09090D] px-3.5 py-2.5 text-sm text-[#F5F7FF] placeholder:text-[#9296A5]/45 focus:border-[#397BFF] focus:outline-none"
                     />
                   </div>
                   {authError && (
-                    <div className="flex items-start gap-2 rounded-xl border border-red-400/35 bg-red-500/10 p-3 text-xs text-red-200">
+                    <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-xs text-red-200">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{authError}</span>
                     </div>
                   )}
                   <button
                     type="submit"
-                    disabled={authLoading || !session?.encryptionReady}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#245BFF] px-6 py-3 text-sm font-semibold text-[#F5F7FF] shadow-[0_0_24px_rgba(36,91,255,0.4)] transition hover:bg-[#397BFF] disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={authLoading}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#245BFF] px-5 py-2.5 text-sm font-medium text-[#F5F7FF] transition hover:bg-[#397BFF] disabled:opacity-60"
                   >
-                    {authLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="h-4 w-4" />
-                    )}
-                    <span>{authLoading ? copy.connecting : copy.connectKeyBtn}</span>
+                    {authLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span>{authLoading ? copy.connecting : copy.ownerUnlockBtn}</span>
                   </button>
                 </form>
-              )}
-            </div>
+              ) : (
+                <div className="max-w-md rounded-lg border border-white/10 bg-[#09090D] p-4 text-sm leading-relaxed text-[#9296A5]">
+                  {copy.ownerUnavailable}
+                </div>
+              )
+            ) : (
+              <form onSubmit={handleKeyLogin} className="max-w-md space-y-4">
+                <div>
+                  <label htmlFor="hf-key-id" className="mb-1.5 block text-xs text-[#9296A5]">
+                    {copy.keyIdLabel}
+                  </label>
+                  <input
+                    id="hf-key-id"
+                    type="text"
+                    required
+                    autoComplete="off"
+                    value={keyId}
+                    onChange={(e) => setKeyId(e.target.value)}
+                    placeholder={copy.keyIdPlaceholder}
+                    className="w-full rounded-lg border border-white/12 bg-[#09090D] px-3.5 py-2.5 font-mono-tech text-xs text-[#F5F7FF] placeholder:text-[#9296A5]/45 focus:border-[#397BFF] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hf-key-secret" className="mb-1.5 block text-xs text-[#9296A5]">
+                    {copy.keySecretLabel}
+                  </label>
+                  <input
+                    id="hf-key-secret"
+                    type="password"
+                    required
+                    autoComplete="off"
+                    value={keySecret}
+                    onChange={(e) => setKeySecret(e.target.value)}
+                    placeholder="••••••••••••••••"
+                    className="w-full rounded-lg border border-white/12 bg-[#09090D] px-3.5 py-2.5 font-mono-tech text-xs text-[#F5F7FF] placeholder:text-[#9296A5]/45 focus:border-[#397BFF] focus:outline-none"
+                  />
+                </div>
+                {authError && (
+                  <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-xs text-red-200">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{authError}</span>
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <button
+                    type="submit"
+                    disabled={authLoading || !session?.encryptionReady}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#245BFF] px-5 py-2.5 text-sm font-medium text-[#F5F7FF] transition hover:bg-[#397BFF] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {authLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span>{authLoading ? copy.connecting : copy.connectKeyBtn}</span>
+                  </button>
+                  <span className="text-xs text-[#9296A5]">{copy.authNote}</span>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       ) : (
-        <div className="grid lg:grid-cols-12">
-          {/* Controls Column */}
-          <div className="space-y-6 border-b border-white/10 p-6 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
-            {/* Usage / Credits telemetry */}
-            <div className="rounded-2xl border border-white/10 bg-[#09090D]/80 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#8EB4FF]">
-                  {copy.creditsTitle.toUpperCase()}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void fetchUsage()}
-                  disabled={usageLoading}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#9296A5] transition hover:text-[#F5F7FF]"
-                >
-                  <RefreshCw className={`h-3 w-3 ${usageLoading ? 'animate-spin' : ''}`} />
-                  <span>{copy.refreshUsage}</span>
-                </button>
-              </div>
-              {usageError ? (
-                <p className="mt-2 text-xs text-red-300">{usageError}</p>
-              ) : (
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-white/6 bg-white/[0.02] p-3">
-                    <div className="text-[10px] text-[#9296A5]">{copy.usageCompleted}</div>
-                    <div className="font-display mt-1 text-xl font-semibold tabular-nums text-[#F5F7FF]">
-                      {usage?.completedCount !== null && usage?.completedCount !== undefined
-                        ? usage.completedCount
-                        : '—'}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-white/6 bg-white/[0.02] p-3">
-                    <div className="text-[10px] text-[#9296A5]">{copy.usageEstimatedUsd}</div>
-                    <div className="font-display mt-1 text-xl font-semibold tabular-nums text-[#F5F7FF]">
-                      {usage?.estimatedUsd !== null && usage?.estimatedUsd !== undefined
-                        ? `$${usage.estimatedUsd.toFixed(2)}`
-                        : '—'}
-                    </div>
+        <div className="grid divide-y divide-white/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          {/* Left Console Controls */}
+          <div className="space-y-5 p-6 sm:p-7 lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex gap-6">
+                <div>
+                  <div className="text-[11px] text-[#9296A5]">{copy.usageCompleted}</div>
+                  <div className="font-mono-tech mt-0.5 text-base font-medium text-[#F5F7FF]">
+                    {usage?.completedCount ?? '—'}
                   </div>
                 </div>
-              )}
-              <a
-                href={VERIFIED_LINKS.higgsfieldConsole}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1 text-[11px] text-[#8EB4FF] hover:text-[#F5F7FF]"
+                <div>
+                  <div className="text-[11px] text-[#9296A5]">{copy.usageEstimatedUsd}</div>
+                  <div className="font-mono-tech mt-0.5 text-base font-medium text-[#F5F7FF]">
+                    {usage?.estimatedUsd !== null && usage?.estimatedUsd !== undefined
+                      ? `$${usage.estimatedUsd.toFixed(2)}`
+                      : '—'}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void fetchUsage()}
+                disabled={usageLoading}
+                className="inline-flex items-center gap-1 text-xs text-[#9296A5] hover:text-[#F5F7FF]"
               >
-                <span>{copy.manageBalanceLink}</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
+                <RefreshCw className={`h-3.5 w-3.5 ${usageLoading ? 'animate-spin' : ''}`} />
+                <span>{copy.refreshUsage}</span>
+              </button>
             </div>
+            {usageError && <p className="text-xs text-red-300">{usageError}</p>}
 
-            {/* Mode Switch */}
-            <div className="flex rounded-full border border-white/10 bg-[#09090D] p-1">
+            <div className="inline-flex rounded-lg border border-white/10 bg-[#09090D] p-1">
               <button
                 type="button"
                 onClick={() => setKind('image')}
-                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-xs font-medium transition ${
+                className={`rounded-md px-4 py-1.5 text-xs font-medium transition ${
                   kind === 'image'
-                    ? 'bg-[#245BFF] text-[#F5F7FF]'
+                    ? 'bg-white/12 text-[#F5F7FF]'
                     : 'text-[#9296A5] hover:text-[#F5F7FF]'
                 }`}
               >
-                <ImageIcon className="h-3.5 w-3.5" />
-                <span>{copy.modeImage}</span>
+                {copy.modeImage}
               </button>
               <button
                 type="button"
                 onClick={() => setKind('video')}
-                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-xs font-medium transition ${
+                className={`rounded-md px-4 py-1.5 text-xs font-medium transition ${
                   kind === 'video'
-                    ? 'bg-[#245BFF] text-[#F5F7FF]'
+                    ? 'bg-white/12 text-[#F5F7FF]'
                     : 'text-[#9296A5] hover:text-[#F5F7FF]'
                 }`}
               >
-                <Film className="h-3.5 w-3.5" />
-                <span>{copy.modeVideo}</span>
+                {copy.modeVideo}
               </button>
             </div>
 
             <form onSubmit={handleGenerate} className="space-y-4">
               <div>
-                <label
-                  htmlFor="hf-model"
-                  className="mb-1.5 block font-mono-tech text-[10px] tracking-[0.16em] text-[#9296A5]"
-                >
-                  {copy.modelLabel.toUpperCase()}
+                <label htmlFor="hf-model" className="mb-1.5 block text-xs text-[#9296A5]">
+                  {copy.modelLabel}
                 </label>
                 <select
                   id="hf-model"
@@ -682,23 +621,20 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                       setEstimate(null)
                     }
                   }}
-                  className="w-full rounded-xl border border-white/12 bg-[#09090D] px-3.5 py-2.5 text-sm text-[#F5F7FF] focus:border-[#397BFF] focus:outline-none"
+                  className="w-full rounded-lg border border-white/12 bg-[#09090D] px-3 py-2 text-sm text-[#F5F7FF] focus:border-[#397BFF] focus:outline-none"
                 >
                   {filteredModels.map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[#0C0F18]">
-                      {m.label} — {m.provider}
+                    <option key={m.id} value={m.id} className="bg-[#0C0E14]">
+                      {m.label} ({m.provider})
                     </option>
                   ))}
                 </select>
-                <p className="mt-1.5 text-xs text-[#9296A5]">{currentModel.description}</p>
+                <p className="mt-1 text-xs text-[#9296A5]">{currentModel.description}</p>
               </div>
 
               <div>
-                <label
-                  htmlFor="hf-prompt"
-                  className="mb-1.5 block font-mono-tech text-[10px] tracking-[0.16em] text-[#9296A5]"
-                >
-                  {copy.promptLabel.toUpperCase()}
+                <label htmlFor="hf-prompt" className="mb-1.5 block text-xs text-[#9296A5]">
+                  {copy.promptLabel}
                 </label>
                 <textarea
                   id="hf-prompt"
@@ -710,17 +646,14 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                     setEstimate(null)
                   }}
                   placeholder={copy.promptPlaceholder}
-                  className="w-full resize-none rounded-xl border border-white/12 bg-[#09090D] px-3.5 py-3 text-sm leading-relaxed text-[#F5F7FF] placeholder:text-[#9296A5]/50 focus:border-[#397BFF] focus:outline-none"
+                  className="w-full resize-none rounded-lg border border-white/12 bg-[#09090D] px-3.5 py-2.5 text-sm leading-relaxed text-[#F5F7FF] placeholder:text-[#9296A5]/45 focus:border-[#397BFF] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
-                  <label
-                    htmlFor="hf-aspect"
-                    className="mb-1 block font-mono-tech text-[10px] tracking-[0.14em] text-[#9296A5]"
-                  >
-                    {copy.aspectRatioLabel.toUpperCase()}
+                  <label htmlFor="hf-aspect" className="mb-1 block text-[11px] text-[#9296A5]">
+                    {copy.aspectRatioLabel}
                   </label>
                   <select
                     id="hf-aspect"
@@ -729,7 +662,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                     className="w-full rounded-lg border border-white/12 bg-[#09090D] px-2.5 py-2 text-xs text-[#F5F7FF]"
                   >
                     {currentModel.aspectRatios.map((ar) => (
-                      <option key={ar} value={ar} className="bg-[#0C0F18]">
+                      <option key={ar} value={ar} className="bg-[#0C0E14]">
                         {ar}
                       </option>
                     ))}
@@ -738,11 +671,8 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
 
                 {currentModel.durations && (
                   <div>
-                    <label
-                      htmlFor="hf-duration"
-                      className="mb-1 block font-mono-tech text-[10px] tracking-[0.14em] text-[#9296A5]"
-                    >
-                      {copy.durationLabel.toUpperCase()}
+                    <label htmlFor="hf-duration" className="mb-1 block text-[11px] text-[#9296A5]">
+                      {copy.durationLabel}
                     </label>
                     <select
                       id="hf-duration"
@@ -751,7 +681,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                       className="w-full rounded-lg border border-white/12 bg-[#09090D] px-2.5 py-2 text-xs text-[#F5F7FF]"
                     >
                       {currentModel.durations.map((d) => (
-                        <option key={d} value={d} className="bg-[#0C0F18]">
+                        <option key={d} value={d} className="bg-[#0C0E14]">
                           {d}s
                         </option>
                       ))}
@@ -761,11 +691,8 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
 
                 {currentModel.resolutions && (
                   <div>
-                    <label
-                      htmlFor="hf-resolution"
-                      className="mb-1 block font-mono-tech text-[10px] tracking-[0.14em] text-[#9296A5]"
-                    >
-                      {copy.resolutionLabel.toUpperCase()}
+                    <label htmlFor="hf-resolution" className="mb-1 block text-[11px] text-[#9296A5]">
+                      {copy.resolutionLabel}
                     </label>
                     <select
                       id="hf-resolution"
@@ -774,7 +701,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                       className="w-full rounded-lg border border-white/12 bg-[#09090D] px-2.5 py-2 text-xs text-[#F5F7FF]"
                     >
                       {currentModel.resolutions.map((res) => (
-                        <option key={res} value={res} className="bg-[#0C0F18]">
+                        <option key={res} value={res} className="bg-[#0C0E14]">
                           {res}
                         </option>
                       ))}
@@ -785,10 +712,10 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
 
               {(estimate || estimateError) && (
                 <div
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+                  className={`rounded-lg border px-3 py-2 text-xs ${
                     estimateError
-                      ? 'border-red-400/35 bg-red-500/10 text-red-200'
-                      : 'border-[#397BFF]/30 bg-[#245BFF]/10 text-[#DCE7FF]'
+                      ? 'border-red-400/30 bg-red-500/10 text-red-200'
+                      : 'border-white/12 bg-[#09090D] text-[#DCE2F2]'
                   }`}
                 >
                   {estimateError ? (
@@ -805,7 +732,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
               )}
 
               {genError && (
-                <div className="flex items-start gap-2 rounded-xl border border-red-400/35 bg-red-500/10 p-3 text-xs text-red-200">
+                <div className="flex items-start gap-2 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-xs text-red-200">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{genError}</span>
                 </div>
@@ -816,34 +743,26 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                   type="button"
                   onClick={() => void handleEstimate()}
                   disabled={estimating || !prompt.trim()}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 px-4 py-3 text-xs font-medium text-[#DCE2F2] transition hover:border-[#397BFF]/60 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2.5 text-xs font-medium text-[#DCE2F2] transition hover:border-white/30 disabled:opacity-50"
                 >
-                  {estimating ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Calculator className="h-3.5 w-3.5" />
-                  )}
+                  {estimating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{estimating ? copy.estimating : copy.estimateBtn}</span>
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !prompt.trim()}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#245BFF] px-5 py-3 text-xs font-semibold text-[#F5F7FF] shadow-[0_0_24px_rgba(36,91,255,0.45)] transition hover:bg-[#397BFF] disabled:opacity-50"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#245BFF] px-4 py-2.5 text-xs font-medium text-[#F5F7FF] transition hover:bg-[#397BFF] disabled:opacity-50"
                 >
-                  {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-4 w-4" />
-                  )}
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{submitting ? copy.submitting : copy.generateBtn}</span>
                 </button>
               </div>
             </form>
           </div>
 
-          {/* Preview & History Column */}
-          <div className="flex flex-col p-6 sm:p-8 lg:col-span-7">
-            <div className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#07080D]">
+          {/* Right Viewport & History */}
+          <div className="flex flex-col p-6 sm:p-7 lg:col-span-7">
+            <div className="editorial-grid relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#08090D]">
               {activeJob && activeMediaUrl ? (
                 activeJob.kind === 'video' && activeJob.video?.url ? (
                   <video
@@ -861,8 +780,8 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                 )
               ) : activeJob && (activeJob.status === 'queued' || activeJob.status === 'in_progress') ? (
                 <div className="flex flex-col items-center gap-3 p-8 text-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#397BFF]" />
-                  <div className="font-display text-base font-medium text-[#F5F7FF]">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#397BFF]" />
+                  <div className="text-sm font-medium text-[#F5F7FF]">
                     {copy.statusLabels[activeJob.status]}
                   </div>
                   <div className="max-w-sm text-xs text-[#9296A5]">{activeJob.prompt}</div>
@@ -870,7 +789,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                     <button
                       type="button"
                       onClick={() => void handleCancelJob(activeJob)}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs text-[#C9CFE0] hover:border-red-400/50 hover:text-red-200"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs text-[#C9CFE0] hover:border-red-400/50 hover:text-red-200"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       <span>{copy.cancelBtn}</span>
@@ -879,24 +798,19 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                 </div>
               ) : activeJob && (activeJob.status === 'failed' || activeJob.status === 'nsfw') ? (
                 <div className="flex flex-col items-center gap-2 p-8 text-center text-red-200">
-                  <AlertCircle className="h-7 w-7" />
+                  <AlertCircle className="h-6 w-6" />
                   <div className="text-sm font-medium">{copy.statusLabels[activeJob.status]}</div>
                   {activeJob.error && <div className="max-w-sm text-xs text-[#9296A5]">{activeJob.error}</div>}
                 </div>
               ) : (
-                <div className="flex flex-col items-center gap-3 p-8 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#397BFF]/25 bg-[#245BFF]/10 text-[#8EB4FF]">
-                    <Sparkles className="h-5 w-5" />
-                  </div>
-                  <p className="max-w-sm text-xs leading-relaxed text-[#9296A5]">
-                    {copy.historyEmpty}
-                  </p>
-                </div>
+                <p className="max-w-xs px-6 text-center text-xs leading-relaxed text-[#9296A5]">
+                  {copy.historyEmpty}
+                </p>
               )}
             </div>
 
             {activeJob && activeMediaUrl && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/8 bg-white/[0.02] px-4 py-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#09090D] px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-xs font-medium text-[#F5F7FF]">
                     {activeJob.prompt}
@@ -910,14 +824,14 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                     href={activeMediaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-[#F5F7FF] hover:border-[#397BFF]"
+                    className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1.5 text-xs text-[#F5F7FF] hover:border-white/35"
                   >
                     <ArrowUpRight className="h-3.5 w-3.5" />
                     <span>{copy.openFullBtn}</span>
                   </a>
                   <a
                     href={`/api/studio/download?url=${encodeURIComponent(activeMediaUrl)}&kind=${activeJob.kind}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#245BFF] px-3.5 py-1.5 text-xs font-medium text-[#F5F7FF] hover:bg-[#397BFF]"
+                    className="inline-flex items-center gap-1 rounded-md bg-[#245BFF] px-3 py-1.5 text-xs font-medium text-[#F5F7FF] hover:bg-[#397BFF]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>{copy.downloadBtn}</span>
@@ -926,11 +840,10 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
               </div>
             )}
 
-            {/* History strip */}
-            <div className="mt-6">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="font-mono-tech text-[10px] tracking-[0.18em] text-[#9296A5]">
-                  {copy.historyTitle.toUpperCase()} ({history.length})
+            <div className="mt-5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="font-mono-tech text-[11px] text-[#9296A5]">
+                  {copy.historyTitle} ({history.length})
                 </span>
                 {history.length > 0 && (
                   <button
@@ -939,7 +852,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                       setHistory([])
                       setActivePreviewId(null)
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] text-[#9296A5] hover:text-red-300"
+                    className="inline-flex items-center gap-1 text-xs text-[#9296A5] hover:text-red-300"
                   >
                     <Trash2 className="h-3 w-3" />
                     <span>{copy.clearHistory}</span>
@@ -948,7 +861,7 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
               </div>
 
               {history.length > 0 && (
-                <div className="studio-scroll flex gap-3 overflow-x-auto pb-2">
+                <div className="studio-scroll flex gap-2.5 overflow-x-auto pb-1">
                   {history.map((item) => {
                     const url = getMediaUrl(item)
                     const selected = activeJob?.requestId === item.requestId
@@ -957,17 +870,17 @@ export function HiggsfieldLab({ copy }: { copy: SiteCopy['studio'] }) {
                         key={item.requestId}
                         type="button"
                         onClick={() => setActivePreviewId(item.requestId)}
-                        className={`group relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border text-left transition ${
+                        className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-md border text-left transition ${
                           selected
-                            ? 'border-[#397BFF] ring-1 ring-[#397BFF]/50'
-                            : 'border-white/10 hover:border-white/30'
+                            ? 'border-[#397BFF]'
+                            : 'border-white/10 hover:border-white/25'
                         }`}
                       >
                         {url && item.kind === 'image' ? (
                           <img src={url} alt={item.prompt} className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full w-full flex-col justify-between bg-[#09090D] p-2">
-                            <span className="font-mono-tech text-[9px] text-[#8EB4FF]">
+                            <span className="font-mono-tech text-[9px] text-[#9296A5]">
                               {item.kind.toUpperCase()}
                             </span>
                             <span className="truncate text-[10px] text-[#DCE2F2]">

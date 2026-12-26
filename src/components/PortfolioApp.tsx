@@ -2,22 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpRight,
-  BrainCircuit,
-  BarChart3,
-  Cpu,
-  ExternalLink,
-  Globe2,
-  Layers,
-  MapPin,
-  MessageSquare,
-  Rocket,
-  Sparkles,
-  TrendingUp,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpRight, MapPin } from 'lucide-react'
+import { SITE_COPY, VERIFIED_LINKS, type Lang, type ProjectItem } from '@/data/content'
+import { CaseStudyModal } from './CaseStudyModal'
+import { ContactDrawer } from './ContactDrawer'
+import { HiggsfieldLab } from './HiggsfieldLab'
+import { LoadingCurtain } from './LoadingCurtain'
+import { MagneticButton } from './MagneticButton'
+import { Navbar } from './Navbar'
+import { ParticleSphere } from './ParticleSphere'
+import { ProjectPreview } from './ProjectPreviews'
 
 function LinkedInIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -34,42 +28,26 @@ function GitHubIcon({ className = 'h-4 w-4' }: { className?: string }) {
     </svg>
   )
 }
-import { SITE_COPY, VERIFIED_LINKS, type Lang, type ProjectItem } from '@/data/content'
-import { AmbientParticles } from './AmbientParticles'
-import { CaseStudyModal } from './CaseStudyModal'
-import { ContactDrawer } from './ContactDrawer'
-import { HiggsfieldLab } from './HiggsfieldLab'
-import { LoadingCurtain } from './LoadingCurtain'
-import { MagneticButton } from './MagneticButton'
-import { Navbar } from './Navbar'
-import { ParticleSphere } from './ParticleSphere'
-import { ProjectPreview } from './ProjectPreviews'
-
-const THINKING_ICONS = [
-  TrendingUp,
-  Rocket,
-  BarChart3,
-  Cpu,
-  Layers,
-  Globe2,
-]
 
 export function PortfolioApp() {
   const [lang, setLang] = useState<Lang>('en')
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null)
   const [hoveredProjectId, setHoveredProjectId] = useState<string | null>(null)
-  const [expandedThinkingId, setExpandedThinkingId] = useState<string>('business-opportunities')
+  const [activeNoteIndex, setActiveNoteIndex] = useState<number>(0)
   const [contactOpen, setContactOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
 
   const copy = SITE_COPY[lang]
 
-  // Hydrate saved language preference cleanly after mount
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem('dt_portfolio_lang')
-      if (saved === 'en' || saved === 'ru') setLang(saved)
+      if (saved === 'en' || saved === 'ru') {
+        setLang(saved)
+        document.documentElement.lang = saved
+        document.title = SITE_COPY[saved].meta.title
+      }
     } catch {
       // Ignore storage errors
     }
@@ -89,7 +67,7 @@ export function PortfolioApp() {
   const scrollToSection = (id: string) => {
     if (id === 'top') {
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { duration: 1.1 })
+        lenisRef.current.scrollTo(0, { duration: 1.05 })
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' })
       }
@@ -98,13 +76,12 @@ export function PortfolioApp() {
     const el = document.getElementById(id)
     if (!el) return
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -88, duration: 1.1 })
+      lenisRef.current.scrollTo(el, { offset: -76, duration: 1.05 })
     } else {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
-  // Smooth scrolling (Lenis) + GSAP ScrollTrigger cinematic reveals
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduceMotion) return
@@ -112,9 +89,9 @@ export function PortfolioApp() {
     gsap.registerPlugin(ScrollTrigger)
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.1,
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      touchMultiplier: 1.3,
     })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
@@ -126,95 +103,64 @@ export function PortfolioApp() {
     gsap.ticker.lagSmoothing(0)
 
     const ctx = gsap.context(() => {
-      // Hero entrance stagger
       gsap.from('.hero-reveal', {
-        y: 36,
+        y: 26,
         opacity: 0,
-        duration: 0.95,
-        stagger: 0.08,
+        duration: 0.85,
+        stagger: 0.07,
         ease: 'power3.out',
-        delay: 0.55,
+        delay: 0.5,
       })
 
-      // Subtle hero parallax glow
-      gsap.to('.hero-parallax-layer', {
-        yPercent: -14,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#top',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      })
-
-      // Section reveal blocks
       gsap.utils.toArray<HTMLElement>('.reveal-up').forEach((el) => {
         gsap.from(el, {
-          y: 34,
+          y: 26,
           opacity: 0,
-          duration: 0.85,
+          duration: 0.75,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: el,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true,
           },
         })
       })
 
-      // Timeline stagger items
-      gsap.from('.timeline-step', {
-        x: -24,
+      gsap.from('.timeline-row', {
+        y: 18,
         opacity: 0,
-        duration: 0.72,
-        stagger: 0.11,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: '.timeline-list',
-          start: 'top 82%',
-          once: true,
-        },
-      })
-
-      // Philosophy sequential quote lines
-      gsap.from('.philosophy-line', {
-        y: 42,
-        opacity: 0,
-        duration: 0.95,
-        stagger: 0.22,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '#philosophy',
-          start: 'top 72%',
-          once: true,
-        },
-      })
-
-      // Project cards stagger
-      gsap.from('.project-card', {
-        y: 40,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.14,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.projects-grid',
-          start: 'top 84%',
-          once: true,
-        },
-      })
-
-      // Thinking cards stagger
-      gsap.from('.thinking-card', {
-        y: 28,
-        opacity: 0,
-        duration: 0.7,
+        duration: 0.65,
         stagger: 0.08,
         ease: 'power2.out',
         scrollTrigger: {
-          trigger: '.thinking-grid',
+          trigger: '.timeline-table',
           start: 'top 85%',
+          once: true,
+        },
+      })
+
+      gsap.from('.philosophy-line', {
+        y: 30,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.18,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#philosophy',
+          start: 'top 76%',
+          once: true,
+        },
+      })
+
+      gsap.from('.project-row', {
+        y: 30,
+        opacity: 0,
+        duration: 0.78,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '.projects-list',
+          start: 'top 86%',
           once: true,
         },
       })
@@ -228,21 +174,11 @@ export function PortfolioApp() {
     }
   }, [])
 
-  const marqueeItems = [
-    ...copy.hero.keywords,
-    'PRODUCT',
-    'ATTRIBUTION',
-    'TEL AVIV',
-    ...copy.hero.keywords,
-    'PRODUCT',
-    'ATTRIBUTION',
-    'TEL AVIV',
-  ]
+  const activeNote = copy.thinking.items[activeNoteIndex] ?? copy.thinking.items[0]!
 
   return (
     <div ref={rootRef} className="relative min-h-screen overflow-x-clip bg-[#09090D] text-[#F5F7FF]">
       <LoadingCurtain copy={copy.loader} />
-      <AmbientParticles />
       <div aria-hidden="true" className="grain-overlay" />
 
       <Navbar
@@ -254,55 +190,52 @@ export function PortfolioApp() {
       />
 
       <main className="relative z-10">
-        {/* ======================== HERO SECTION ======================== */}
+        {/* ======================== HERO ======================== */}
         <section
           id="top"
-          className="relative flex min-h-screen flex-col justify-between overflow-hidden px-4 pb-10 pt-28 sm:px-8 lg:px-12 lg:pt-32"
+          className="relative flex min-h-screen flex-col justify-between border-b border-white/10 px-4 pb-8 pt-24 sm:px-8 lg:pt-28"
         >
-          {/* Ambient cobalt background gradients */}
-          <div
-            aria-hidden="true"
-            className="animate-cobalt-drift pointer-events-none absolute -top-40 left-1/2 h-[640px] w-[960px] -translate-x-1/2 rounded-full bg-[#245BFF]/20 blur-[140px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 right-0 h-[420px] w-[520px] rounded-full bg-[#397BFF]/12 blur-[130px]"
-          />
-          <div aria-hidden="true" className="editorial-grid pointer-events-none absolute inset-0 opacity-35" />
-
-          <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            {/* Left Copy Column */}
-            <div className="relative z-20 lg:col-span-7">
-              <div className="hero-reveal mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#397BFF]/30 bg-[#245BFF]/10 px-4 py-1.5 font-mono-tech text-[11px] tracking-[0.2em] text-[#8EB4FF]">
-                <span className="h-2 w-2 rounded-full bg-[#397BFF] shadow-[0_0_12px_#397BFF]" />
-                <span>{copy.hero.eyebrow}</span>
+          <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
+            {/* Editorial Copy Column */}
+            <div className="relative z-20 lg:col-span-6">
+              {/* Clean human identity header with Dan's portrait avatar */}
+              <div className="hero-reveal mb-8 flex items-center gap-3.5">
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/15 bg-[#121726]">
+                  <img
+                    src="/images/dan-tsurev.webp"
+                    alt={copy.hero.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-[#F5F7FF]">{copy.hero.name}</div>
+                  <div className="font-mono-tech text-[11px] text-[#9296A5]">
+                    {copy.hero.eyebrow}
+                  </div>
+                </div>
               </div>
 
-              <div className="hero-reveal font-mono-tech text-xs tracking-[0.34em] text-[#9296A5]">
-                {copy.hero.name}
-              </div>
-
-              <h1 className="hero-reveal font-display mt-3 text-[clamp(2.65rem,6.4vw,5.4rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[#F5F7FF]">
+              <h1 className="hero-reveal font-display text-[clamp(2.4rem,5.4vw,4.65rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-[#F5F7FF]">
                 <span className="block">{copy.hero.headlineLine1}</span>
-                <span className="text-electric-gradient mt-1 block">{copy.hero.headlineLine2}</span>
+                <span className="mt-1 block text-[#397BFF]">{copy.hero.headlineLine2}</span>
               </h1>
 
-              <p className="hero-reveal mt-6 max-w-xl text-lg font-medium text-[#DCE2F2] sm:text-xl">
+              <p className="hero-reveal mt-6 max-w-xl text-base font-medium text-[#E4E8F5] sm:text-lg">
                 {copy.hero.subtitle}
               </p>
 
-              <p className="hero-reveal mt-3 max-w-lg text-sm leading-relaxed text-[#9296A5] sm:text-base">
+              <p className="hero-reveal mt-3 max-w-lg text-sm leading-relaxed text-[#9296A5] sm:text-[15px]">
                 {copy.hero.supporting}
               </p>
 
-              <div className="hero-reveal mt-9 flex flex-wrap items-center gap-4">
+              <div className="hero-reveal mt-9 flex flex-wrap items-center gap-3">
                 <MagneticButton
                   href="#projects"
                   onClick={(e) => {
                     e.preventDefault()
                     scrollToSection('projects')
                   }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#245BFF] px-7 py-3.5 text-sm font-semibold text-[#F5F7FF] shadow-[0_0_32px_rgba(36,91,255,0.48)] hover:bg-[#397BFF]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#245BFF] px-5 py-3 text-sm font-medium text-[#F5F7FF] hover:bg-[#397BFF]"
                 >
                   <span>{copy.hero.ctaPrimary}</span>
                   <ArrowDown className="h-4 w-4" />
@@ -311,7 +244,7 @@ export function PortfolioApp() {
                 <MagneticButton
                   type="button"
                   onClick={() => setContactOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.03] px-7 py-3.5 text-sm font-medium text-[#F5F7FF] backdrop-blur-md hover:border-[#397BFF]/70 hover:bg-[#245BFF]/12"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.02] px-5 py-3 text-sm font-medium text-[#F5F7FF] hover:border-white/35 hover:bg-white/[0.05]"
                 >
                   <span>{copy.hero.ctaSecondary}</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -319,191 +252,132 @@ export function PortfolioApp() {
               </div>
             </div>
 
-            {/* Right Interactive 3D Sphere + Floating Keywords + Dan Portrait Badge */}
-            <div className="hero-parallax-layer relative z-10 flex items-center justify-center lg:col-span-5">
-              <div className="relative h-[360px] w-full max-w-[460px] sm:h-[460px]">
+            {/* Interactive Active 3D Planet Column */}
+            <div className="relative z-10 flex flex-col items-center lg:col-span-6">
+              <div className="relative h-[380px] w-full max-w-[540px] sm:h-[490px]">
                 <ParticleSphere className="h-full w-full" />
+              </div>
 
-                {/* Floating Keywords around the sphere */}
-                <span
-                  className="animate-float-slow glass-panel pointer-events-none absolute left-2 top-8 rounded-full px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#8EB4FF]"
-                  style={{ animationDelay: '0s' }}
-                >
-                  {copy.hero.keywords[0]}
+              <div className="mt-1 flex w-full max-w-[460px] items-center justify-between px-2 font-mono-tech text-[10px] tracking-[0.12em] text-[#9296A5]">
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#397BFF]" />
+                  <span>{copy.hero.globeOrigin}</span>
                 </span>
-                <span
-                  className="animate-float-slow glass-panel pointer-events-none absolute right-2 top-16 rounded-full px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#F5F7FF]"
-                  style={{ animationDelay: '1.1s' }}
-                >
-                  {copy.hero.keywords[1]}
-                </span>
-                <span
-                  className="animate-float-slow glass-panel pointer-events-none absolute -left-1 bottom-24 rounded-full px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#DCE2F2]"
-                  style={{ animationDelay: '2.2s' }}
-                >
-                  {copy.hero.keywords[2]}
-                </span>
-                <span
-                  className="animate-float-slow glass-panel pointer-events-none absolute bottom-10 right-3 rounded-full px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#8EB4FF]"
-                  style={{ animationDelay: '0.7s' }}
-                >
-                  {copy.hero.keywords[3]}
-                </span>
-                <span
-                  className="animate-float-slow glass-panel pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-full px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#9296A5]"
-                  style={{ animationDelay: '1.6s' }}
-                >
-                  {copy.hero.keywords[4]}
-                </span>
-
-                {/* Compact Portrait Medallion anchoring Dan's real photo in the Hero */}
-                <div className="glass-panel-cobalt absolute bottom-2 left-1/2 flex w-max max-w-[92%] -translate-x-1/2 items-center gap-3 rounded-2xl p-2 pr-5 shadow-[0_18px_48px_rgba(0,0,0,0.55)] sm:bottom-4">
-                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#397BFF]/40 bg-gradient-to-b from-[#1A2648] to-[#09090D]">
-                    <img
-                      src="/images/dan-tsurev.webp"
-                      alt="Dan Tsurev"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-display whitespace-nowrap text-sm font-semibold text-[#F5F7FF]">
-                      {copy.hero.portraitCaption}
-                    </div>
-                    <div className="font-mono-tech whitespace-nowrap text-[10px] tracking-[0.12em] text-[#8EB4FF]">
-                      {copy.hero.portraitLocation}
-                    </div>
-                  </div>
-                </div>
+                <span>{copy.hero.globeHint}</span>
               </div>
             </div>
           </div>
 
-          {/* Bottom Ticker + Scroll Cue */}
-          <div className="relative z-10 mx-auto mt-12 w-full max-w-6xl border-t border-white/10 pt-5">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="overflow-hidden sm:max-w-[78%]">
-                <div className="animate-marquee gap-8 font-mono-tech text-[11px] tracking-[0.28em] text-[#9296A5]/80">
-                  {marqueeItems.map((word, idx) => (
-                    <span key={`${word}-${idx}`} className="inline-flex items-center gap-8">
-                      <span>{word}</span>
-                      <span className="h-1 w-1 rounded-full bg-[#397BFF]" />
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => scrollToSection('about')}
-                className="inline-flex items-center gap-2 self-start font-mono-tech text-[10px] tracking-[0.22em] text-[#8EB4FF] uppercase transition hover:text-[#F5F7FF] sm:self-auto"
-              >
-                <span>{copy.hero.scrollHint}</span>
-                <ArrowDown className="h-3.5 w-3.5" />
-              </button>
+          {/* Clean architectural bottom bar */}
+          <div className="mx-auto mt-10 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono-tech text-[11px] text-[#9296A5]">
+              {copy.hero.keywords.map((kw, idx) => (
+                <span key={kw} className="inline-flex items-center gap-5">
+                  <span>{kw}</span>
+                  {idx < copy.hero.keywords.length - 1 && (
+                    <span className="text-white/20">/</span>
+                  )}
+                </span>
+              ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection('about')}
+              className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#9296A5] transition hover:text-[#F5F7FF]"
+            >
+              <span>{copy.hero.scrollHint}</span>
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
           </div>
         </section>
 
-        {/* ======================== ABOUT ME ======================== */}
-        <section id="about" className="relative scroll-mt-24 px-4 py-24 sm:px-8 lg:px-12 lg:py-32">
+        {/* ======================== 01 — ABOUT ======================== */}
+        <section id="about" className="scroll-mt-20 border-b border-white/10 px-4 py-24 sm:px-8 lg:py-32">
           <div className="mx-auto max-w-6xl">
-            <div className="reveal-up mb-4 font-mono-tech text-xs tracking-[0.24em] text-[#8EB4FF]">
-              {copy.about.eyebrow}
-            </div>
-            <h2 className="reveal-up font-display max-w-4xl text-[clamp(2.2rem,5vw,4.25rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F7FF]">
-              {copy.about.headline}
-            </h2>
-
-            <div className="mt-14 grid items-start gap-12 lg:grid-cols-12">
-              {/* Dan's Editorial Studio Portrait */}
+            <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+              {/* Left Editorial Portrait */}
               <div className="reveal-up lg:col-span-5">
-                <div className="group relative overflow-hidden rounded-[2rem] border border-[#397BFF]/28 bg-gradient-to-b from-[#131C36] via-[#0C101C] to-[#09090D] p-4 shadow-[0_28px_90px_rgba(0,0,0,0.55)]">
-                  {/* Subtle cobalt rim lighting behind portrait */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-20 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-[#245BFF]/30 blur-[90px] transition duration-700 group-hover:scale-110 group-hover:bg-[#397BFF]/38"
-                  />
-                  <div className="editorial-grid pointer-events-none absolute inset-0 opacity-30" />
+                <div className="font-mono-tech mb-6 text-xs text-[#9296A5]">
+                  {copy.about.eyebrow}
+                </div>
 
-                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-transparent via-[#0B1226]/30 to-[#09090D]">
+                <figure className="overflow-hidden rounded-xl border border-white/10 bg-[#0D1017]">
+                  <div
+                    className="relative aspect-[4/5] w-full overflow-hidden"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 26%, rgba(36, 91, 255, 0.22), rgba(13, 16, 23, 0.96) 68%)',
+                    }}
+                  >
                     <img
                       src="/images/dan-tsurev.webp"
-                      alt="Dan Tsurev — Entrepreneur & Product Builder in Israel"
+                      alt="Dan Tsurev"
                       loading="eager"
-                      className="h-full w-full object-contain object-bottom drop-shadow-[0_24px_40px_rgba(36,91,255,0.28)] transition duration-700 group-hover:scale-[1.03]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#09090D] via-[#09090D]/60 to-transparent"
+                      className="h-full w-full object-contain object-bottom"
                     />
                   </div>
-
-                  <div className="relative z-10 mt-4 flex items-end justify-between gap-4 px-2 pb-1">
-                    <div>
-                      <span className="inline-block rounded-full border border-[#397BFF]/40 bg-[#245BFF]/18 px-3 py-1 font-mono-tech text-[10px] tracking-[0.18em] text-[#A8C6FF] uppercase">
-                        {copy.about.portraitBadge}
-                      </span>
-                      <p className="mt-2.5 text-xs leading-relaxed text-[#9296A5]">
-                        {copy.about.portraitNote}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                  <figcaption className="flex items-center justify-between gap-4 border-t border-white/10 px-4 py-3 text-xs">
+                    <span className="text-[#DCE2F2]">{copy.about.portraitNote}</span>
+                    <span className="font-mono-tech shrink-0 text-[11px] text-[#9296A5]">
+                      {copy.about.portraitBadge}
+                    </span>
+                  </figcaption>
+                </figure>
               </div>
 
-              {/* Editorial Bio + Timeline */}
-              <div className="lg:col-span-7">
-                <div className="reveal-up space-y-5 text-base leading-relaxed text-[#C9CFE0] sm:text-lg">
-                  {copy.about.paragraphs.map((paragraph, i) => (
+              {/* Right Narrative & Hairline Index */}
+              <div className="lg:col-span-7 lg:pt-10">
+                <h2 className="reveal-up font-display text-[clamp(1.95rem,4vw,3.3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[#F5F7FF]">
+                  {copy.about.headline}
+                </h2>
+
+                <div className="reveal-up mt-7 space-y-4 text-[15px] leading-relaxed text-[#C9CFE0] sm:text-base">
+                  {copy.about.paragraphs.map((p, i) => (
                     <p key={i} className={i === 0 ? 'text-[#F5F7FF]' : ''}>
-                      {paragraph}
+                      {p}
                     </p>
                   ))}
                 </div>
 
-                <div className="reveal-up mt-8 border-l-2 border-[#245BFF] pl-5 font-mono-tech text-xs leading-relaxed tracking-[0.12em] text-[#8EB4FF]">
+                <div className="reveal-up mt-7 font-mono-tech text-xs text-[#8EB4FF]">
                   {copy.about.pillarLabel}
                 </div>
 
-                {/* Animated Timeline */}
+                {/* Hairline Swiss Table instead of 5 puffy glass cards */}
                 <div className="mt-12">
-                  <div className="mb-6 font-mono-tech text-[11px] tracking-[0.22em] text-[#9296A5]">
+                  <div className="font-mono-tech mb-3 text-xs text-[#9296A5]">
                     {copy.about.timelineTitle}
                   </div>
-                  <div className="timeline-list relative space-y-4 border-l border-[#397BFF]/25 pl-6 sm:pl-8">
+                  <div className="timeline-table divide-y divide-white/10 border-y border-white/10">
                     {copy.about.timeline.map((step) => (
-                      <article
+                      <div
                         key={step.index}
-                        className="timeline-step glass-panel relative rounded-2xl p-5 transition duration-300 hover:border-[#397BFF]/50"
+                        className="timeline-row grid gap-2 py-5 sm:grid-cols-12 sm:gap-4"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="absolute -left-[31px] top-6 h-3 w-3 rounded-full border-2 border-[#397BFF] bg-[#09090D] shadow-[0_0_12px_#397BFF] sm:-left-[39px]"
-                        />
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="font-display text-lg font-semibold text-[#F5F7FF]">
-                            <span className="font-mono-tech mr-2.5 text-xs text-[#397BFF]">
+                        <div className="sm:col-span-5">
+                          <div className="flex items-baseline gap-3">
+                            <span className="font-mono-tech text-xs text-[#397BFF]">
                               {step.index}
                             </span>
-                            {step.title}
-                          </h3>
-                          <span className="font-mono-tech text-[10px] tracking-[0.16em] text-[#8EB4FF] uppercase">
+                            <h3 className="font-display text-base font-medium text-[#F5F7FF]">
+                              {step.title}
+                            </h3>
+                          </div>
+                          <div className="font-mono-tech mt-1 pl-7 text-[11px] text-[#9296A5]">
                             {step.subtitle}
-                          </span>
+                          </div>
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed text-[#9296A5]">
-                          {step.description}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {step.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono-tech text-[10px] text-[#DCE2F2]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
+
+                        <div className="sm:col-span-7">
+                          <p className="text-sm leading-relaxed text-[#C9CFE0]">
+                            {step.description}
+                          </p>
+                          <div className="mt-2 font-mono-tech text-[11px] text-[#9296A5]">
+                            {step.tags.join(' · ')}
+                          </div>
                         </div>
-                      </article>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -512,71 +386,69 @@ export function PortfolioApp() {
           </div>
         </section>
 
-        {/* ======================== MY PHILOSOPHY ======================== */}
+        {/* ======================== 02 — PHILOSOPHY ======================== */}
         <section
           id="philosophy"
-          className="relative flex min-h-screen scroll-mt-24 items-center justify-center overflow-hidden border-y border-white/8 bg-[#06070B] px-4 py-28 sm:px-8 lg:px-12"
+          className="scroll-mt-20 border-b border-white/10 bg-[#07080C] px-4 py-28 sm:px-8 lg:py-36"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#245BFF]/14 blur-[160px]"
-          />
-          <div className="relative z-10 mx-auto max-w-5xl text-center">
-            <div className="mb-4 font-mono-tech text-xs tracking-[0.26em] text-[#8EB4FF]">
-              {copy.philosophy.eyebrow}
-            </div>
-            <div className="mb-12 font-mono-tech text-[11px] tracking-[0.24em] text-[#9296A5]">
-              {copy.philosophy.attribution}
-            </div>
-
-            <blockquote className="space-y-4">
-              {copy.philosophy.lines.map((line, i) => (
-                <p
-                  key={i}
-                  className={`philosophy-line font-display font-bold leading-[1.06] tracking-[-0.035em] ${
-                    i === 2
-                      ? 'text-electric-gradient text-[clamp(2.2rem,5.8vw,5rem)]'
-                      : 'text-[clamp(1.75rem,4.5vw,3.9rem)] text-[#F5F7FF]'
-                  }`}
-                >
-                  {line}
-                </p>
-              ))}
-            </blockquote>
-
-            {/* Hebrew Original — RTL rendered with Heebo */}
-            <div
-              dir="rtl"
-              lang="he"
-              className="mt-14 space-y-2 border-t border-white/10 pt-10 font-hebrew"
-            >
-              {copy.philosophy.hebrewLines.map((line, i) => (
-                <p
-                  key={i}
-                  className={`philosophy-line text-[clamp(1.25rem,2.6vw,2.15rem)] tracking-[0.01em] ${
-                    i === 2 ? 'font-bold text-[#8EB4FF]' : 'font-normal text-[#C9CFE0]/85'
-                  }`}
-                >
-                  {line}
-                </p>
-              ))}
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <div className="font-mono-tech text-xs text-[#9296A5]">
+                {copy.philosophy.eyebrow}
+              </div>
+              <div className="mt-3 text-sm font-medium text-[#DCE2F2]">
+                {copy.philosophy.attribution}
+              </div>
+              <p className="mt-6 max-w-xs text-sm leading-relaxed text-[#9296A5]">
+                {copy.philosophy.reflection}
+              </p>
             </div>
 
-            <p className="philosophy-line mx-auto mt-12 max-w-2xl text-sm leading-relaxed text-[#9296A5] sm:text-base">
-              {copy.philosophy.reflection}
-            </p>
+            <div className="lg:col-span-8">
+              <blockquote className="space-y-3">
+                {copy.philosophy.lines.map((line, i) => (
+                  <p
+                    key={i}
+                    className={`philosophy-line font-display leading-[1.12] tracking-[-0.03em] ${
+                      i === 2
+                        ? 'pt-2 text-[clamp(1.9rem,4.5vw,3.6rem)] font-semibold text-[#397BFF]'
+                        : 'text-[clamp(1.6rem,3.7vw,2.9rem)] font-medium text-[#F5F7FF]'
+                    }`}
+                  >
+                    {line}
+                  </p>
+                ))}
+              </blockquote>
+
+              <div
+                dir="rtl"
+                lang="he"
+                className="mt-10 space-y-1.5 border-t border-white/10 pt-8 font-hebrew"
+              >
+                {copy.philosophy.hebrewLines.map((line, i) => (
+                  <p
+                    key={i}
+                    className={`philosophy-line text-[clamp(1.2rem,2.2vw,1.75rem)] ${
+                      i === 2 ? 'font-semibold text-[#F5F7FF]' : 'text-[#9296A5]'
+                    }`}
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* ======================== FEATURED PROJECTS ======================== */}
-        <section id="projects" className="relative scroll-mt-24 px-4 py-24 sm:px-8 lg:px-12 lg:py-32">
+        {/* ======================== 03 — PROJECTS ======================== */}
+        <section id="projects" className="scroll-mt-20 border-b border-white/10 px-4 py-24 sm:px-8 lg:py-32">
           <div className="mx-auto max-w-6xl">
-            <div className="reveal-up flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="reveal-up flex flex-col justify-between gap-4 pb-12 lg:flex-row lg:items-end">
               <div>
-                <div className="mb-4 font-mono-tech text-xs tracking-[0.24em] text-[#8EB4FF]">
+                <div className="font-mono-tech mb-3 text-xs text-[#9296A5]">
                   {copy.projects.eyebrow}
                 </div>
-                <h2 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F7FF]">
+                <h2 className="font-display text-[clamp(2rem,4.2vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-[#F5F7FF]">
                   {copy.projects.headline}
                 </h2>
               </div>
@@ -585,88 +457,67 @@ export function PortfolioApp() {
               </p>
             </div>
 
-            <div className="projects-grid mt-14 grid gap-8">
-              {copy.projects.items.map((project, idx) => {
+            {/* Numbered architectural project rows */}
+            <div className="projects-list divide-y divide-white/10 border-t border-white/10">
+              {copy.projects.items.map((project) => {
                 const isHovered = hoveredProjectId === project.id
                 return (
                   <article
                     key={project.id}
                     onMouseEnter={() => setHoveredProjectId(project.id)}
                     onMouseLeave={() => setHoveredProjectId(null)}
-                    className="project-card glass-panel group grid overflow-hidden rounded-[2rem] border border-white/10 transition duration-500 hover:border-[#397BFF]/55 lg:grid-cols-12"
+                    className="project-row grid gap-8 py-12 lg:grid-cols-12 lg:items-center"
                   >
-                    {/* Visual Preview Half */}
-                    <div
-                      className={`relative min-h-[260px] sm:min-h-[320px] lg:col-span-6 ${
-                        idx % 2 === 1 ? 'lg:order-2' : ''
-                      }`}
-                    >
-                      <ProjectPreview projectId={project.id} hovered={isHovered} />
-                      <div className="absolute left-5 top-5 rounded-full border border-white/15 bg-[#09090D]/75 px-3 py-1 font-mono-tech text-[10px] tracking-[0.2em] text-[#F5F7FF] backdrop-blur-md">
-                        PROJECT {project.index}
+                    {/* Index & Domain */}
+                    <div className="lg:col-span-2">
+                      <div className="font-mono-tech text-sm text-[#397BFF]">{project.index}</div>
+                      <div className="font-mono-tech mt-2 text-xs text-[#9296A5]">
+                        {project.displayUrl}
+                      </div>
+                      <div className="mt-1 text-xs text-[#DCE2F2]/70">
+                        {project.caseStudy.statusLabel}
                       </div>
                     </div>
 
-                    {/* Details Half */}
-                    <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-6">
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono-tech text-[11px] tracking-[0.2em] text-[#8EB4FF]">
-                            {project.displayUrl.toUpperCase()}
-                          </span>
-                          <span className="rounded-full border border-white/12 bg-white/[0.03] px-3 py-1 font-mono-tech text-[10px] text-[#C9CFE0]">
-                            {project.caseStudy.statusLabel}
-                          </span>
-                        </div>
+                    {/* Description & Actions */}
+                    <div className="lg:col-span-5">
+                      <h3 className="font-display text-2xl font-semibold tracking-tight text-[#F5F7FF] sm:text-3xl">
+                        {project.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#8EB4FF]">{project.tagline}</p>
 
-                        <h3 className="font-display mt-4 text-3xl font-bold tracking-tight text-[#F5F7FF] sm:text-4xl">
-                          {project.title}
-                        </h3>
-                        <p className="mt-1 text-sm font-medium text-[#8EB4FF]">{project.tagline}</p>
+                      <p className="mt-4 text-[15px] leading-relaxed text-[#C9CFE0]">
+                        {project.shortDescription}
+                      </p>
 
-                        <p className="mt-5 text-base leading-relaxed text-[#C9CFE0]">
-                          {project.shortDescription}
-                        </p>
-
-                        <div className="mt-5 rounded-xl border border-white/8 bg-white/[0.02] p-4">
-                          <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[#9296A5]">
-                            {copy.projects.focusLabel.toUpperCase()}
-                          </div>
-                          <div className="mt-1.5 text-sm text-[#DCE2F2]">
-                            {project.focus.join(' · ')}
-                          </div>
-                        </div>
-
-                        <div className="mt-5 flex flex-wrap gap-2">
-                          {project.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono-tech text-[10px] text-[#B8C0D6]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
+                      <div className="mt-4 font-mono-tech text-[11px] text-[#9296A5]">
+                        {project.tags.join('  /  ')}
                       </div>
 
-                      <div className="mt-8 flex flex-wrap items-center gap-3">
-                        <MagneticButton
+                      <div className="mt-6 flex flex-wrap items-center gap-3">
+                        <a
                           href={project.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full bg-[#245BFF] px-6 py-3 text-sm font-semibold text-[#F5F7FF] shadow-[0_0_24px_rgba(36,91,255,0.4)] hover:bg-[#397BFF]"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F7FF] px-4 py-2 text-xs font-medium text-[#09090D] transition hover:bg-white/85"
                         >
                           <span>{copy.projects.visitLabel}</span>
-                          <ExternalLink className="h-4 w-4" />
-                        </MagneticButton>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
                         <button
                           type="button"
                           onClick={() => setSelectedProject(project)}
-                          className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.03] px-5 py-3 text-sm font-medium text-[#F5F7FF] transition hover:border-[#397BFF]/70 hover:bg-[#245BFF]/12"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-4 py-2 text-xs font-medium text-[#F5F7FF] transition hover:border-white/35"
                         >
                           <span>{copy.projects.caseStudyLabel}</span>
-                          <ArrowUpRight className="h-4 w-4" />
                         </button>
+                      </div>
+                    </div>
+
+                    {/* Interactive Preview Window */}
+                    <div className="lg:col-span-5">
+                      <div className="h-[230px] overflow-hidden rounded-xl border border-white/10 sm:h-[260px]">
+                        <ProjectPreview projectId={project.id} hovered={isHovered} />
                       </div>
                     </div>
                   </article>
@@ -676,23 +527,18 @@ export function PortfolioApp() {
           </div>
         </section>
 
-        {/* ======================== AI CREATIVE LAB ======================== */}
+        {/* ======================== 04 — AI CREATIVE LAB ======================== */}
         <section
           id="studio"
-          className="relative scroll-mt-24 border-y border-white/8 bg-[#07080D] px-4 py-24 sm:px-8 lg:px-12 lg:py-32"
+          className="scroll-mt-20 border-b border-white/10 bg-[#07080C] px-4 py-24 sm:px-8 lg:py-32"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-1/4 h-[520px] w-[520px] rounded-full bg-[#245BFF]/12 blur-[140px]"
-          />
-          <div className="relative z-10 mx-auto max-w-6xl">
-            <div className="reveal-up mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="mx-auto max-w-6xl">
+            <div className="reveal-up mb-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
               <div>
-                <div className="mb-4 inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.24em] text-[#8EB4FF]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#397BFF]" />
-                  <span>{copy.studio.eyebrow}</span>
+                <div className="font-mono-tech mb-3 text-xs text-[#9296A5]">
+                  {copy.studio.eyebrow}
                 </div>
-                <h2 className="font-display text-[clamp(2.1rem,4.8vw,4rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F7FF]">
+                <h2 className="font-display text-[clamp(1.9rem,4vw,3.1rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F7FF]">
                   {copy.studio.title}
                 </h2>
               </div>
@@ -707,16 +553,15 @@ export function PortfolioApp() {
           </div>
         </section>
 
-        {/* ======================== EXPLORE MY THINKING ======================== */}
-        <section id="thinking" className="relative scroll-mt-24 px-4 py-24 sm:px-8 lg:px-12 lg:py-32">
+        {/* ======================== 05 — FIELD NOTES (SPLIT READER) ======================== */}
+        <section id="thinking" className="scroll-mt-20 border-b border-white/10 px-4 py-24 sm:px-8 lg:py-32">
           <div className="mx-auto max-w-6xl">
-            <div className="reveal-up flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="reveal-up mb-12 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
               <div>
-                <div className="mb-4 inline-flex items-center gap-2 font-mono-tech text-xs tracking-[0.24em] text-[#8EB4FF]">
-                  <BrainCircuit className="h-3.5 w-3.5 text-[#397BFF]" />
-                  <span>{copy.thinking.eyebrow}</span>
+                <div className="font-mono-tech mb-3 text-xs text-[#9296A5]">
+                  {copy.thinking.eyebrow}
                 </div>
-                <h2 className="font-display text-[clamp(2.2rem,5vw,4.1rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F7FF]">
+                <h2 className="font-display text-[clamp(1.95rem,4vw,3.2rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F7FF]">
                   {copy.thinking.headline}
                 </h2>
               </div>
@@ -725,156 +570,145 @@ export function PortfolioApp() {
               </p>
             </div>
 
-            <div className="thinking-grid mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {copy.thinking.items.map((item, idx) => {
-                const Icon = THINKING_ICONS[idx % THINKING_ICONS.length]!
-                const isExpanded = expandedThinkingId === item.id
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setExpandedThinkingId(item.id)}
-                    className={`thinking-card flex h-full flex-col justify-between rounded-2xl border p-6 text-left transition duration-300 ${
-                      isExpanded
-                        ? 'glass-panel-cobalt border-[#397BFF]/55 shadow-[0_18px_50px_rgba(36,91,255,0.16)]'
-                        : 'glass-panel border-white/10 hover:border-[#397BFF]/35'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono-tech text-xs text-[#397BFF]">{item.index}</span>
+            {/* Editorial Master-Detail Reader (Zero repetitive SaaS icon cards!) */}
+            <div className="reveal-up grid overflow-hidden rounded-xl border border-white/10 lg:grid-cols-12">
+              <div className="divide-y divide-white/10 border-b border-white/10 lg:col-span-5 lg:border-b-0 lg:border-r">
+                {copy.thinking.items.map((item, idx) => {
+                  const active = idx === activeNoteIndex
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveNoteIndex(idx)}
+                      className={`flex w-full items-baseline justify-between gap-4 px-5 py-4 text-left transition sm:px-6 ${
+                        active
+                          ? 'bg-white/[0.04] text-[#F5F7FF]'
+                          : 'text-[#9296A5] hover:bg-white/[0.02] hover:text-[#DCE2F2]'
+                      }`}
+                    >
+                      <div className="flex items-baseline gap-3.5">
                         <span
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
-                            isExpanded
-                              ? 'bg-[#245BFF] text-[#F5F7FF]'
-                              : 'bg-white/[0.04] text-[#8EB4FF]'
+                          className={`font-mono-tech text-xs ${
+                            active ? 'text-[#397BFF]' : 'text-[#9296A5]/60'
                           }`}
                         >
-                          <Icon className="h-4 w-4" />
+                          {item.index}
                         </span>
+                        <span className="font-display text-[15px] font-medium">{item.title}</span>
                       </div>
-                      <h3 className="font-display mt-5 text-xl font-semibold text-[#F5F7FF]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-sm font-medium text-[#8EB4FF]">{item.summary}</p>
-                      <p className="mt-3 text-sm leading-relaxed text-[#C9CFE0]/90">
-                        {item.editorial}
-                      </p>
-                    </div>
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full transition ${
+                          active ? 'bg-[#397BFF]' : 'bg-transparent'
+                        }`}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
 
-                    <div className="mt-6 border-t border-white/10 pt-4">
-                      <div className="font-mono-tech text-[10px] tracking-[0.16em] text-[#9296A5]">
-                        {copy.thinking.principleLabel.toUpperCase()}
-                      </div>
-                      <p className="mt-1 text-xs font-medium italic text-[#F5F7FF]">
-                        “{item.principle}”
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {item.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-0.5 font-mono-tech text-[10px] text-[#9296A5]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ======================== CONTACT ======================== */}
-        <section
-          id="contact"
-          className="relative scroll-mt-24 border-t border-white/8 bg-[#07090F] px-4 py-24 sm:px-8 lg:px-12 lg:py-32"
-        >
-          <div className="mx-auto max-w-5xl">
-            <div className="reveal-up glass-panel-cobalt relative overflow-hidden rounded-[2.25rem] p-8 sm:p-14">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#245BFF]/28 blur-[110px]"
-              />
-
-              <div className="relative z-10 max-w-2xl">
-                <div className="mb-4 font-mono-tech text-xs tracking-[0.24em] text-[#8EB4FF]">
-                  {copy.contact.eyebrow}
-                </div>
-                <h2 className="font-display text-[clamp(2.2rem,5vw,4rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#F5F7FF]">
-                  {copy.contact.headline}
-                </h2>
-                <p className="mt-5 text-base leading-relaxed text-[#C9CFE0] sm:text-lg">
-                  {copy.contact.text}
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                  <MagneticButton
-                    type="button"
-                    onClick={() => setContactOpen(true)}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#245BFF] px-7 py-3.5 text-sm font-semibold text-[#F5F7FF] shadow-[0_0_28px_rgba(36,91,255,0.45)] hover:bg-[#397BFF]"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    <span>{copy.contact.contactBtn}</span>
-                  </MagneticButton>
-
-                  <MagneticButton
-                    href={VERIFIED_LINKS.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.04] px-6 py-3.5 text-sm font-medium text-[#F5F7FF] hover:border-[#397BFF]/70 hover:bg-[#245BFF]/12"
-                  >
-                    <LinkedInIcon className="h-4 w-4" />
-                    <span>{copy.contact.linkedinBtn}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </MagneticButton>
-
-                  <MagneticButton
-                    href={VERIFIED_LINKS.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/[0.04] px-6 py-3.5 text-sm font-medium text-[#F5F7FF] hover:border-[#397BFF]/70 hover:bg-[#245BFF]/12"
-                  >
-                    <GitHubIcon className="h-4 w-4" />
-                    <span>{copy.contact.githubBtn}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </MagneticButton>
+              <div className="flex flex-col justify-between bg-[#0C0E14] p-7 sm:p-10 lg:col-span-7">
+                <div>
+                  <div className="font-mono-tech text-xs text-[#397BFF]">
+                    {activeNote.index} / 0{copy.thinking.items.length}
+                  </div>
+                  <h3 className="font-display mt-3 text-2xl font-semibold text-[#F5F7FF] sm:text-3xl">
+                    {activeNote.title}
+                  </h3>
+                  <p className="mt-2 text-base font-medium text-[#DCE2F2]">{activeNote.summary}</p>
+                  <p className="mt-5 text-[15px] leading-relaxed text-[#9296A5] sm:text-base">
+                    {activeNote.editorial}
+                  </p>
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#9296A5]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#397BFF]" />
-                    <span>{copy.contact.locationLabel}</span>
-                  </span>
-                  <span>{copy.contact.emailNote}</span>
+                <div className="mt-10 border-t border-white/10 pt-5">
+                  <div className="font-mono-tech text-[11px] text-[#9296A5]">
+                    {copy.thinking.principleLabel}
+                  </div>
+                  <p className="font-serif-editorial mt-1 text-xl italic text-[#F5F7FF] sm:text-2xl">
+                    “{activeNote.principle}”
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ======================== FINAL CLOSING ======================== */}
-        <section className="relative flex min-h-[58vh] flex-col items-center justify-center overflow-hidden px-4 py-24 text-center sm:px-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-[#245BFF]/16 to-transparent"
-          />
-          <div className="reveal-up relative z-10 max-w-4xl">
-            <div className="mb-4 font-mono-tech text-xs tracking-[0.28em] text-[#8EB4FF]">
-              {copy.closing.eyebrow}
+        {/* ======================== 06 — CONTACT ======================== */}
+        <section id="contact" className="scroll-mt-20 border-b border-white/10 px-4 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12 lg:items-end">
+            <div className="reveal-up lg:col-span-7">
+              <div className="font-mono-tech mb-3 text-xs text-[#9296A5]">
+                {copy.contact.eyebrow}
+              </div>
+              <h2 className="font-display text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F7FF]">
+                {copy.contact.headline}
+              </h2>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#9296A5]">
+                {copy.contact.text}
+              </p>
             </div>
-            <h2 className="font-display text-electric-gradient text-[clamp(2.8rem,8.4vw,6.8rem)] font-bold leading-[0.95] tracking-[-0.045em]">
-              {copy.closing.headline}
-            </h2>
-            <p className="mt-6 text-lg font-medium tracking-[0.04em] text-[#DCE2F2] sm:text-2xl">
-              {copy.closing.subline}
-            </p>
+
+            <div className="reveal-up flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#245BFF] px-5 py-3 text-sm font-medium text-[#F5F7FF] transition hover:bg-[#397BFF]"
+                >
+                  <span>{copy.contact.contactBtn}</span>
+                </button>
+
+                <a
+                  href={VERIFIED_LINKS.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm font-medium text-[#F5F7FF] transition hover:border-white/35"
+                >
+                  <LinkedInIcon className="h-4 w-4" />
+                  <span>{copy.contact.linkedinBtn}</span>
+                </a>
+
+                <a
+                  href={VERIFIED_LINKS.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm font-medium text-[#F5F7FF] transition hover:border-white/35"
+                >
+                  <GitHubIcon className="h-4 w-4" />
+                  <span>{copy.contact.githubBtn}</span>
+                </a>
+              </div>
+
+              <div className="flex items-center gap-4 text-xs text-[#9296A5]">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[#397BFF]" />
+                  <span>{copy.contact.locationLabel}</span>
+                </span>
+                <span>·</span>
+                <span>{copy.contact.emailNote}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ======================== CLOSING ======================== */}
+        <section className="px-4 py-24 sm:px-8 lg:py-28">
+          <div className="reveal-up mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 sm:flex-row sm:items-end">
+            <div>
+              <div className="font-mono-tech text-xs text-[#9296A5]">{copy.closing.eyebrow}</div>
+              <h2 className="font-display mt-2 text-[clamp(2.3rem,6vw,4.8rem)] font-semibold leading-[1] tracking-[-0.035em] text-[#F5F7FF]">
+                {copy.closing.headline}
+              </h2>
+              <p className="font-serif-editorial mt-3 text-2xl italic text-[#9296A5] sm:text-3xl">
+                {copy.closing.subline}
+              </p>
+            </div>
+
             <button
               type="button"
               onClick={() => scrollToSection('top')}
-              className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-5 py-2.5 font-mono-tech text-[11px] tracking-[0.2em] text-[#C9CFE0] uppercase transition hover:border-[#397BFF]/60 hover:text-[#F5F7FF]"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/12 px-4 py-2.5 font-mono-tech text-xs text-[#C9CFE0] transition hover:border-white/30 hover:text-[#F5F7FF]"
             >
               <ArrowUp className="h-3.5 w-3.5" />
               <span>{copy.closing.backToTop}</span>
@@ -884,18 +718,17 @@ export function PortfolioApp() {
       </main>
 
       {/* ======================== FOOTER ======================== */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#07070B] px-4 py-8 sm:px-8 lg:px-12">
+      <footer className="relative z-10 border-t border-white/10 px-4 py-8 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="font-display text-sm font-semibold text-[#F5F7FF]">
-              {copy.footer.rights} · {copy.footer.location}
-            </div>
-            <div className="mt-1 font-mono-tech text-[10px] tracking-[0.14em] text-[#9296A5]">
-              {copy.footer.positioning}
-            </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#9296A5]">
+            <span className="font-medium text-[#F5F7FF]">{copy.footer.rights}</span>
+            <span>·</span>
+            <span>{copy.footer.location}</span>
+            <span>·</span>
+            <span>{copy.footer.positioning}</span>
           </div>
 
-          <div className="flex items-center gap-5 text-xs text-[#9296A5]">
+          <div className="flex flex-wrap items-center gap-5 text-xs text-[#9296A5]">
             <a
               href={VERIFIED_LINKS.linkedin}
               target="_blank"
