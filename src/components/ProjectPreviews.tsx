@@ -1,0 +1,269 @@
+import { useEffect, useState } from 'react'
+import type { ProjectItem } from '@/data/content'
+
+/**
+ * Animated project-specific interactive previews reflecting each venture's real visual identity.
+ * Strictly zero fabricated revenue, user counts, or conversion metrics.
+ */
+export function ProjectPreview({
+  projectId,
+  hovered,
+}: {
+  projectId: ProjectItem['id']
+  hovered: boolean
+}) {
+  if (projectId === 'groovetags') return <GrooveTagsPreview hovered={hovered} />
+  if (projectId === 'light-of-israel') return <LightOfIsraelPreview hovered={hovered} />
+  return <Yofi3DPreview hovered={hovered} />
+}
+
+function GrooveTagsPreview({ hovered }: { hovered: boolean }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#060913]">
+      <div
+        className="absolute inset-0 transition-opacity duration-700"
+        style={{
+          background:
+            'radial-gradient(circle at 22% 50%, rgba(36,91,255,0.34), transparent 55%), radial-gradient(circle at 82% 40%, rgba(57,123,255,0.22), transparent 50%)',
+          opacity: hovered ? 1 : 0.72,
+        }}
+      />
+      <div className="editorial-grid absolute inset-0 opacity-60" />
+
+      {/* Scan beam */}
+      <div className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-transparent via-[#397BFF]/20 to-transparent" />
+
+      {/* Live routing pipeline diagram */}
+      <div className="relative z-10 flex h-full w-full items-center justify-center px-6">
+        <svg viewBox="0 0 420 220" className="h-full w-full max-w-[400px]" aria-hidden="true">
+          <defs>
+            <linearGradient id="gtLine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#245BFF" stopOpacity="0.2" />
+              <stop offset="50%" stopColor="#397BFF" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#F5F7FF" stopOpacity="0.6" />
+            </linearGradient>
+          </defs>
+
+          {/* Connections */}
+          <path d="M90 60 C150 60, 150 110, 210 110" stroke="url(#gtLine)" strokeWidth="1.5" fill="none" strokeDasharray="5 5">
+            <animate attributeName="stroke-dashoffset" values="20;0" dur={hovered ? '1.1s' : '2.2s'} repeatCount="indefinite" />
+          </path>
+          <path d="M90 110 L210 110" stroke="url(#gtLine)" strokeWidth="1.8" fill="none" strokeDasharray="6 4">
+            <animate attributeName="stroke-dashoffset" values="20;0" dur={hovered ? '0.9s' : '1.9s'} repeatCount="indefinite" />
+          </path>
+          <path d="M90 160 C150 160, 150 110, 210 110" stroke="url(#gtLine)" strokeWidth="1.5" fill="none" strokeDasharray="5 5">
+            <animate attributeName="stroke-dashoffset" values="20;0" dur={hovered ? '1.2s' : '2.4s'} repeatCount="indefinite" />
+          </path>
+
+          <path d="M210 110 C270 110, 270 68, 332 68" stroke="#397BFF" strokeOpacity="0.7" strokeWidth="1.5" fill="none" />
+          <path d="M210 110 C270 110, 270 152, 332 152" stroke="#397BFF" strokeOpacity="0.55" strokeWidth="1.5" fill="none" />
+
+          {/* Moving signal dots */}
+          <circle r="3.2" fill="#F5F7FF">
+            <animateMotion path="M90 110 L210 110 C270 110, 270 68, 332 68" dur={hovered ? '1.6s' : '2.8s'} repeatCount="indefinite" />
+          </circle>
+          <circle r="2.6" fill="#397BFF">
+            <animateMotion path="M90 60 C150 60, 150 110, 210 110 C270 110, 270 152, 332 152" dur={hovered ? '2s' : '3.4s'} repeatCount="indefinite" />
+          </circle>
+
+          {/* Left touchpoint pills */}
+          {[
+            { y: 60, label: 'QR' },
+            { y: 110, label: 'NFC' },
+            { y: 160, label: 'LINK' },
+          ].map((node) => (
+            <g key={node.label}>
+              <rect x="28" y={node.y - 16} width="62" height="32" rx="16" fill="#0E1426" stroke="#397BFF" strokeOpacity="0.55" />
+              <text x="59" y={node.y + 4} textAnchor="middle" fill="#F5F7FF" fontSize="10" fontFamily="JetBrains Mono, monospace" letterSpacing="1">
+                {node.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Center hub */}
+          <circle cx="210" cy="110" r="34" fill="#245BFF" fillOpacity="0.16" stroke="#397BFF" strokeOpacity="0.5">
+            <animate attributeName="r" values="32;40;32" dur="3.2s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="210" cy="110" r="24" fill="#101830" stroke="#7BA4FF" strokeWidth="1.5" />
+          <text x="210" y="108" textAnchor="middle" fill="#F5F7FF" fontSize="8" fontFamily="JetBrains Mono, monospace" letterSpacing="0.8">
+            GTAGS
+          </text>
+          <text x="210" y="120" textAnchor="middle" fill="#8EB4FF" fontSize="7" fontFamily="JetBrains Mono, monospace">
+            ROUTER
+          </text>
+
+          {/* Right output pills */}
+          <g>
+            <rect x="314" y="48" width="84" height="40" rx="10" fill="#0E1426" stroke="#F5F7FF" strokeOpacity="0.22" />
+            <text x="356" y="66" textAnchor="middle" fill="#F5F7FF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+              DEEP LINK
+            </text>
+            <text x="356" y="79" textAnchor="middle" fill="#9296A5" fontSize="7" fontFamily="JetBrains Mono, monospace">
+              APP / WEB
+            </text>
+          </g>
+          <g>
+            <rect x="314" y="132" width="84" height="40" rx="10" fill="#0E1426" stroke="#397BFF" strokeOpacity="0.45" />
+            <text x="356" y="150" textAnchor="middle" fill="#8EB4FF" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+              UTM / GEO
+            </text>
+            <text x="356" y="163" textAnchor="middle" fill="#9296A5" fontSize="7" fontFamily="JetBrains Mono, monospace">
+              ATTRIBUTION
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <div className="absolute bottom-3 left-4 font-mono-tech text-[10px] tracking-[0.2em] text-[#8EB4FF]/80">
+        GTAGS.LINK // SMART ROUTING
+      </div>
+    </div>
+  )
+}
+
+function LightOfIsraelPreview({ hovered }: { hovered: boolean }) {
+  const [pulse, setPulse] = useState(0)
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setPulse((prev) => (prev + 1) % 36)
+    }, hovered ? 220 : 480)
+    return () => window.clearInterval(id)
+  }, [hovered])
+
+  const tiles = Array.from({ length: 36 }, (_, i) => {
+    const row = Math.floor(i / 9)
+    const col = i % 9
+    const centerDist = Math.hypot(col - 4, row - 1.5)
+    const active = (i * 7 + pulse) % 11 === 0
+    const core = centerDist < 1.9
+    return { i, core, active, warm: (i + row) % 4 === 0 }
+  })
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#070A14]">
+      <div
+        className="absolute inset-0 transition-transform duration-700"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 48%, rgba(245, 224, 173, 0.2), rgba(57, 123, 255, 0.16) 44%, transparent 72%)',
+          transform: hovered ? 'scale(1.14)' : 'scale(1)',
+        }}
+      />
+
+      {/* Interactive photo mosaic grid */}
+      <div className="relative z-10 grid grid-cols-9 gap-2 px-6 py-8">
+        {tiles.map((t) => (
+          <div
+            key={t.i}
+            className="h-7 w-7 rounded-[5px] border transition-all duration-500 sm:h-8 sm:w-8"
+            style={{
+              borderColor: t.active
+                ? 'rgba(255, 240, 200, 0.8)'
+                : t.core
+                  ? 'rgba(142, 180, 255, 0.45)'
+                  : 'rgba(245, 247, 255, 0.1)',
+              background: t.active
+                ? t.warm
+                  ? 'linear-gradient(135deg, rgba(255,232,175,0.85), rgba(57,123,255,0.45))'
+                  : 'linear-gradient(135deg, rgba(245,247,255,0.75), rgba(36,91,255,0.65))'
+                : t.core
+                  ? 'linear-gradient(135deg, rgba(57,123,255,0.32), rgba(255,235,190,0.16))'
+                  : 'rgba(245, 247, 255, 0.04)',
+              boxShadow: t.active ? '0 0 18px rgba(255, 232, 175, 0.36)' : 'none',
+              transform: t.active && hovered ? 'scale(1.14)' : 'scale(1)',
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="absolute bottom-3 left-4 font-mono-tech text-[10px] tracking-[0.2em] text-[#F5E0AD]/80">
+        LIGHTOFISRAEL.WORLD // MOSAIC
+      </div>
+    </div>
+  )
+}
+
+function Yofi3DPreview({ hovered }: { hovered: boolean }) {
+  return (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#080B12]">
+      <div
+        className="absolute inset-0 transition-opacity duration-700"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 60%, rgba(123, 164, 255, 0.28), transparent 60%)',
+          opacity: hovered ? 1 : 0.72,
+        }}
+      />
+      <div className="editorial-grid absolute inset-0 opacity-50" />
+
+      <svg viewBox="0 0 360 220" className="relative z-10 h-full w-full max-w-[360px]" aria-hidden="true">
+        {/* Build plate isometric diamond */}
+        <polygon
+          points="180,192 64,142 180,92 296,142"
+          fill="#0D1220"
+          stroke="rgba(123,164,255,0.35)"
+          strokeWidth="1"
+        />
+        <line x1="122" y1="117" x2="238" y2="167" stroke="rgba(123,164,255,0.14)" strokeWidth="1" />
+        <line x1="238" y1="117" x2="122" y2="167" stroke="rgba(123,164,255,0.14)" strokeWidth="1" />
+
+        {/* Stacked 3D printed layers */}
+        {Array.from({ length: 10 }, (_, idx) => {
+          const y = 146 - idx * 8
+          const halfW = 54 - idx * 1.4
+          const halfH = 22 - idx * 0.5
+          const isTop = idx === 9
+          return (
+            <polygon
+              key={idx}
+              points={`180,${y + halfH} ${180 - halfW},${y} 180,${y - halfH} ${180 + halfW},${y}`}
+              fill={isTop ? 'rgba(57,123,255,0.28)' : 'rgba(36,91,255,0.06)'}
+              stroke={isTop ? '#F5F7FF' : '#397BFF'}
+              strokeOpacity={isTop ? 0.9 : 0.25 + idx * 0.06}
+              strokeWidth={isTop ? 1.6 : 1}
+            >
+              <animate
+                attributeName="opacity"
+                values="0.28;1;0.28"
+                dur={hovered ? '2.2s' : '4s'}
+                begin={`${idx * 0.14}s`}
+                repeatCount="indefinite"
+              />
+            </polygon>
+          )
+        })}
+
+        {/* Floating extruder head */}
+        <g>
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="-26 0; 26 -8; 0 6; -26 0"
+            dur={hovered ? '2.6s' : '5s'}
+            repeatCount="indefinite"
+          />
+          <line x1="180" y1="0" x2="180" y2="54" stroke="#8EB4FF" strokeWidth="1.2" strokeDasharray="3 3" />
+          <polygon points="172,44 188,44 180,62" fill="#397BFF" />
+          <circle cx="180" cy="64" r="3.5" fill="#F5F7FF" />
+        </g>
+
+        {/* NFC ring indicator on side */}
+        <g transform="translate(278, 56)" opacity="0.8">
+          <circle cx="0" cy="0" r="14" fill="none" stroke="#8EB4FF" strokeOpacity="0.45" />
+          <circle cx="0" cy="0" r="22" fill="none" stroke="#397BFF" strokeOpacity="0.22">
+            <animate attributeName="r" values="14;26;14" dur="2.8s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.5;0;0.5" dur="2.8s" repeatCount="indefinite" />
+          </circle>
+          <text x="0" y="3" textAnchor="middle" fill="#F5F7FF" fontSize="7" fontFamily="JetBrains Mono, monospace">
+            3D
+          </text>
+        </g>
+      </svg>
+
+      <div className="absolute bottom-3 left-4 font-mono-tech text-[10px] tracking-[0.2em] text-[#A8C2FF]/80">
+        YOFI3D // DIGITAL → PHYSICAL
+      </div>
+    </div>
+  )
+}

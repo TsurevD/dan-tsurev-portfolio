@@ -1,0 +1,19 @@
+# Dan Tsurev Portfolio — Server-Side Environment Variables (Cloudflare Workers Secrets)
+# Copy to `.dev.vars` for local development (`npm run dev`).
+# For production, set each value with: `npx wrangler secret put <NAME>`
+# NEVER expose these in VITE_* variables or commit `.dev.vars`!
+
+# Required for encrypting user-supplied Higgsfield API keys in HttpOnly session cookies
+# Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+SESSION_SECRET=
+
+# Optional Owner Workspace Mode:
+# Your Higgsfield developer API credentials in KEY_ID:KEY_SECRET format from https://open.higgsfield.ai
+HF_CREDENTIALS=
+
+# Passphrase required to unlock the Owner Workspace Mode (server-side HF_CREDENTIALS)
+# Choose a long random passphrase. Never hardcode it in source code.
+STUDIO_OWNER_PASSPHRASE=
+
+# Optional: Public site origin for canonical URLs & Open Graph metadata
+PUBLIC_SITE_URL=https://dan-tsurev-portfolio.workers.dev

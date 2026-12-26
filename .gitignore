@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build & Runtime
+dist/
+.wrangler/
+.tanstack/
+.output/
+.vinxi/
+.cloudflare/
+coverage/
+
+# Environment & Secrets (never commit!)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local generated assets scratch
+scratch/
