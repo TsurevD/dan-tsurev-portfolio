@@ -133,52 +133,73 @@ function LightOfIsraelPreview({ hovered }: { hovered: boolean }) {
 
   const tiles = Array.from({ length: 36 }, (_, i) => {
     const row = Math.floor(i / 9)
-    const col = i % 9
-    const centerDist = Math.hypot(col - 4, row - 1.5)
     const active = (i * 7 + pulse) % 11 === 0
-    const core = centerDist < 1.9
-    return { i, core, active, warm: (i + row) % 4 === 0 }
+    const stripeRow = row === 0 || row === 3
+    return { i, stripeRow, active, warm: (i + row) % 4 === 0 }
   })
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#070A14]">
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#070B17]">
       <div
         className="absolute inset-0 transition-transform duration-700"
         style={{
           background:
-            'radial-gradient(circle at 50% 48%, rgba(245, 224, 173, 0.2), rgba(57, 123, 255, 0.16) 44%, transparent 72%)',
-          transform: hovered ? 'scale(1.14)' : 'scale(1)',
+            'radial-gradient(circle at 50% 48%, rgba(57, 123, 255, 0.28), rgba(245, 224, 173, 0.14) 48%, transparent 74%)',
+          transform: hovered ? 'scale(1.12)' : 'scale(1)',
         }}
       />
 
-      {/* Interactive photo mosaic grid */}
-      <div className="relative z-10 grid grid-cols-9 gap-2 px-6 py-8">
+      {/* Photo mosaic backdrop */}
+      <div className="relative z-10 grid grid-cols-9 gap-2 px-5 py-6 opacity-85">
         {tiles.map((t) => (
           <div
             key={t.i}
-            className="h-7 w-7 rounded-[5px] border transition-all duration-500 sm:h-8 sm:w-8"
+            className="h-6 w-6 rounded-[4px] border transition-all duration-500 sm:h-7 sm:w-7"
             style={{
               borderColor: t.active
-                ? 'rgba(255, 240, 200, 0.8)'
-                : t.core
-                  ? 'rgba(142, 180, 255, 0.45)'
-                  : 'rgba(245, 247, 255, 0.1)',
+                ? 'rgba(255, 240, 200, 0.85)'
+                : t.stripeRow
+                  ? 'rgba(57, 123, 255, 0.5)'
+                  : 'rgba(245, 247, 255, 0.12)',
               background: t.active
                 ? t.warm
-                  ? 'linear-gradient(135deg, rgba(255,232,175,0.85), rgba(57,123,255,0.45))'
-                  : 'linear-gradient(135deg, rgba(245,247,255,0.75), rgba(36,91,255,0.65))'
-                : t.core
-                  ? 'linear-gradient(135deg, rgba(57,123,255,0.32), rgba(255,235,190,0.16))'
-                  : 'rgba(245, 247, 255, 0.04)',
-              boxShadow: t.active ? '0 0 18px rgba(255, 232, 175, 0.36)' : 'none',
-              transform: t.active && hovered ? 'scale(1.14)' : 'scale(1)',
+                  ? 'linear-gradient(135deg, rgba(255,232,175,0.88), rgba(57,123,255,0.5))'
+                  : 'linear-gradient(135deg, rgba(245,247,255,0.85), rgba(0,56,184,0.75))'
+                : t.stripeRow
+                  ? 'rgba(0, 56, 184, 0.42)'
+                  : 'rgba(245, 247, 255, 0.06)',
+              boxShadow: t.active ? '0 0 16px rgba(255, 232, 175, 0.38)' : 'none',
             }}
           />
         ))}
       </div>
 
-      <div className="absolute bottom-3 left-4 font-mono-tech text-[10px] tracking-[0.2em] text-[#F5E0AD]/80">
-        LIGHTOFISRAEL.WORLD // MOSAIC
+      {/* Glowing Flag of Israel centerpiece emblem */}
+      <div
+        className="pointer-events-none absolute z-20 flex items-center justify-center rounded-lg border border-white/25 bg-[#F8FAFF]/95 px-4 py-2.5 shadow-[0_12px_40px_rgba(0,56,184,0.55)] transition-transform duration-500"
+        style={{ transform: hovered ? 'scale(1.07)' : 'scale(1)' }}
+      >
+        <svg viewBox="0 0 220 160" className="h-12 w-[66px] sm:h-14 sm:w-[77px]" aria-hidden="true">
+          <rect width="220" height="160" rx="6" fill="#F8FAFF" />
+          <rect x="0" y="16" width="220" height="24" fill="#0038B8" />
+          <rect x="0" y="120" width="220" height="24" fill="#0038B8" />
+          <polygon
+            points="110,49 136.8,95.5 83.2,95.5"
+            fill="none"
+            stroke="#0038B8"
+            strokeWidth="5.8"
+          />
+          <polygon
+            points="110,111 136.8,64.5 83.2,64.5"
+            fill="none"
+            stroke="#0038B8"
+            strokeWidth="5.8"
+          />
+        </svg>
+      </div>
+
+      <div className="absolute bottom-3 left-4 flex items-center gap-2 font-mono-tech text-[10px] tracking-[0.18em] text-[#DCE7FF]/90">
+        <span>LIGHTOFISRAEL.WORLD // AM YISRAEL CHAI</span>
       </div>
     </div>
   )

@@ -178,6 +178,7 @@ export interface SiteCopy {
     headline: string
     text: string
     contactBtn: string
+    whatsappBtn: string
     linkedinBtn: string
     githubBtn: string
     locationLabel: string
@@ -192,6 +193,7 @@ export interface SiteCopy {
       messageLabel: string
       messagePlaceholder: string
       draftLabel: string
+      openWhatsappBtn: string
       copyBtn: string
       copiedBtn: string
       openLinkedinBtn: string
@@ -212,6 +214,8 @@ export interface SiteCopy {
 }
 
 export const VERIFIED_LINKS = {
+  whatsapp: 'https://wa.me/972534729484',
+  phoneDisplay: '+972 53-472-9484',
   linkedin: 'https://www.linkedin.com/in/tsurev-dan-analyst',
   github: 'https://github.com/TsurevD',
   groovetags: 'https://gtags.link/',
@@ -381,30 +385,30 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           id: 'light-of-israel',
           index: '02',
           title: 'Light of Israel',
-          tagline: 'Personal stories and an interactive photo mosaic',
+          tagline: 'Social initiative uniting Jews worldwide & connecting to Jewish traditions',
           url: VERIFIED_LINKS.lightOfIsrael,
           displayUrl: 'lightofisrael.world',
           accent: '#397BFF',
           accentSoft: 'rgba(57, 123, 255, 0.15)',
           shortDescription:
-            'A community web project bringing people together through shared light, personal stories, and a collective photo mosaic.',
-          focus: ['Community', 'Digital storytelling', 'Interactive web'],
-          tags: ['Community', 'Stories', 'Photo Mosaic', 'Web Project'],
+            'A social initiative uniting Jews from around the world and bringing people closer to Jewish traditions through shared light, personal stories, and an interactive photo mosaic.',
+          focus: ['Global Jewish unity', 'Jewish traditions', 'Social initiative', 'Interactive mosaic'],
+          tags: ['Israel', 'Global Jewish Community', 'Traditions', 'Photo Mosaic', 'Social Initiative'],
           caseStudy: {
             overview:
-              'Light of Israel is an open digital space where individual photos and short personal stories come together inside one visual mosaic.',
+              'Light of Israel is a social initiative created to unite Jews across the globe and reconnect people with Jewish heritage and traditions inside one living visual mosaic.',
             problem:
-              'Social feeds scroll past important moments in seconds. I wanted a calmer page where every person’s contribution stays visible as part of a shared picture.',
+              'Jewish communities live across dozens of countries and time zones, and many people want an accessible, warm way to feel connected to Israel, their roots, and living Jewish traditions.',
             approach:
-              'Built an interactive mosaic interface paired with readable story cards so visitors can explore individual entries or zoom out to see the whole community canvas.',
+              'Built an interactive digital mosaic and story platform around the symbol of light—inviting Jews worldwide to share personal moments, honour traditions, and visibly stand together.',
             highlights: [
-              'Interactive photo mosaic built from individual contributions',
-              'Clean story reader focused on personal voices',
-              'Works smoothly on phones and desktop browsers',
-              'Simple participation flow for adding a light and story',
+              'Unites participants from Israel and the global Jewish diaspora in one shared canvas',
+              'Highlights Jewish traditions, heritage, and personal family stories',
+              'Interactive photo mosaic where every light becomes part of a collective picture',
+              'Accessible multilingual-friendly web experience across mobile and desktop',
             ],
             role: 'Creator',
-            statusLabel: 'Live',
+            statusLabel: 'Social Initiative',
           },
         },
         {
@@ -575,31 +579,33 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       headline: 'Have an idea or role in mind? Let’s talk.',
       text: "I'm always glad to connect with builders, analysts, and teams—whether it's about a product idea, data & analytics work, or a practical collaboration.",
       contactBtn: 'Write a message',
+      whatsappBtn: 'WhatsApp · +972 53-472-9484',
       linkedinBtn: 'LinkedIn',
       githubBtn: 'GitHub',
       locationLabel: 'Tel Aviv, Israel',
-      emailNote: 'Best reached via LinkedIn message.',
+      emailNote: 'Fastest reply on WhatsApp (+972 53-472-9484) or LinkedIn.',
       drawer: {
         title: 'Write a quick note',
         subtitle:
-          'Draft your message here, copy it in one click, and send it straight to my LinkedIn.',
+          'Draft your message below and send it in one click straight to my WhatsApp (+972 53-472-9484) or LinkedIn.',
         nameLabel: 'Your name',
         namePlaceholder: 'Alex Cohen',
         topicLabel: 'What is on your mind?',
         topics: [
           'Project or product idea',
+          'Light of Israel initiative',
           'Data / Marketing Analytics',
-          'GrooveTags',
-          'Yofi3D / 3D printing',
+          'GrooveTags / Yofi3D',
           'Just saying hi',
         ],
         messageLabel: 'Message',
         messagePlaceholder: 'A few lines about what you are working on…',
         draftLabel: 'Preview',
+        openWhatsappBtn: 'Send on WhatsApp',
         copyBtn: 'Copy text',
         copiedBtn: 'Copied',
         openLinkedinBtn: 'Open LinkedIn',
-        disclaimer: 'Stays locally in your browser—nothing is saved on the server.',
+        disclaimer: 'Stays locally in your browser until you send it on WhatsApp or LinkedIn.',
       },
     },
     closing: {
@@ -773,30 +779,30 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           id: 'light-of-israel',
           index: '02',
           title: 'Light of Israel',
-          tagline: 'Личные истории и общая интерактивная фотомозаика',
+          tagline: 'Социальная инициатива: объединение евреев мира и приобщение к традициям',
           url: VERIFIED_LINKS.lightOfIsrael,
           displayUrl: 'lightofisrael.world',
           accent: '#397BFF',
           accentSoft: 'rgba(57, 123, 255, 0.15)',
           shortDescription:
-            'Веб-проект, объединяющий людей через личные истории и живую общую фотомозаику.',
-          focus: ['Сообщество', 'Личные истории', 'Интерактивный веб'],
-          tags: ['Сообщество', 'Истории', 'Фотомозаика', 'Веб-проект'],
+            'Социальная инициатива, объединяющая евреев со всего мира и привлекающая людей к еврейским традициям через общий свет, личные истории и интерактивную фотомозаику.',
+          focus: ['Единство евреев мира', 'Еврейские традиции', 'Социальная инициатива', 'Фотомозаика'],
+          tags: ['Израиль', 'Евреи мира', 'Традиции', 'Социальная инициатива', 'Фотомозаика'],
           caseStudy: {
             overview:
-              'Light of Israel — онлайн-пространство, в котором фотографии и короткие истории разных людей складываются в одну общую картину света.',
+              'Light of Israel — социальная инициатива, созданная для объединения евреев из разных стран мира и живого приобщения к еврейским традициям, корням и культуре.',
             problem:
-              'В соцсетях важные человеческие истории тонут в ленте за пару часов. Хотелось сделать спокойное место, где вклад каждого остаётся видимой частью общего полотна.',
+              'Еврейские общины и семьи живут в десятках стран, и многим не хватает тёплого современного цифрового пространства, которое помогает чувствовать связь с Израилем, своим народом и традициями.',
             approach:
-              'Сделал интерактивную мозаику с удобным чтением отдельных историй: можно приблизить конкретную карточку или увидеть всю картину целиком.',
+              'Через символ общего света, живые истории и интерактивную фотомозаику проект соединяет участников из Израиля и диаспоры в единое визуальное полотно и знакомит с традициями.',
             highlights: [
-              'Интерактивная фотомозаика из реальных историй участников',
-              'Чистый экран чтения без визуального шума',
-              'Адаптировано под телефоны и десктоп',
-              'Простой сценарий добавления своей фотографии и текста',
+              'Объединяет евреев из Израиля и разных уголков мира на одной живой карте-мозаике',
+              'Помогает ближе познакомиться с еврейскими традициями, праздниками и наследием',
+              'Интерактивная фотомозаика, где свет и история каждого участника становятся частью целого',
+              'Удобный современный веб-формат для телефонов и компьютеров',
             ],
-            role: 'Автор проекта',
-            statusLabel: 'Работает',
+            role: 'Автор социальной инициативы',
+            statusLabel: 'Социальная инициатива',
           },
         },
         {
@@ -967,31 +973,33 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       headline: 'Есть идея, задача или повод познакомиться? Напишите.',
       text: 'Всегда рад пообщаться с ребятами из продукта, аналитики и разработки — обсудить идею, совместный проект или задачи на стыке данных и маркетинга.',
       contactBtn: 'Написать сообщение',
+      whatsappBtn: 'WhatsApp · +972 53-472-9484',
       linkedinBtn: 'LinkedIn',
       githubBtn: 'GitHub',
       locationLabel: 'Тель-Авив, Израиль',
-      emailNote: 'Быстрее всего отвечаю в LinkedIn.',
+      emailNote: 'Быстрее всего отвечаю в WhatsApp (+972 53-472-9484) или LinkedIn.',
       drawer: {
         title: 'Написать мне',
         subtitle:
-          'Набросайте короткое сообщение здесь, скопируйте в один клик и отправьте мне в LinkedIn.',
+          'Набросайте короткое сообщение ниже и отправьте его в один клик сразу мне в WhatsApp (+972 53-472-9484) или в LinkedIn.',
         nameLabel: 'Как вас зовут',
         namePlaceholder: 'Алекс',
         topicLabel: 'По какому поводу',
         topics: [
           'Идея или совместный проект',
+          'Инициатива Light of Israel',
           'Аналитика данных и маркетинг',
-          'Вопрос по GrooveTags',
-          'Yofi3D / 3D-печать',
+          'GrooveTags / Yofi3D',
           'Просто познакомиться',
         ],
         messageLabel: 'Сообщение',
         messagePlaceholder: 'Пара строк о вашей задаче или идее…',
         draftLabel: 'Текст сообщения',
+        openWhatsappBtn: 'Отправить в WhatsApp',
         copyBtn: 'Скопировать текст',
         copiedBtn: 'Скопировано',
         openLinkedinBtn: 'Перейти в LinkedIn',
-        disclaimer: 'Черновик никуда не отправляется и остаётся только в вашем браузере.',
+        disclaimer: 'Черновик никуда не отправляется до нажатия кнопки WhatsApp или LinkedIn.',
       },
     },
     closing: {

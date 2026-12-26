@@ -7,11 +7,21 @@ import { SITE_COPY, VERIFIED_LINKS, type Lang, type ProjectItem } from '@/data/c
 import { CaseStudyModal } from './CaseStudyModal'
 import { ContactDrawer } from './ContactDrawer'
 import { HiggsfieldLab } from './HiggsfieldLab'
+import { IsraelFlag } from './IsraelFlag'
 import { LoadingCurtain } from './LoadingCurtain'
 import { MagneticButton } from './MagneticButton'
+import { MiniDanRunner } from './MiniDanRunner'
 import { Navbar } from './Navbar'
 import { ParticleSphere } from './ParticleSphere'
 import { ProjectPreview } from './ProjectPreviews'
+
+function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2m5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.91 2.21.08.15.13.32.03.52-.1.2-.15.32-.3.49-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.13.63-.07.17-.2.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.13.07.73-.17 1.41z" />
+    </svg>
+  )
+}
 
 function LinkedInIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -481,8 +491,9 @@ export function PortfolioApp() {
 
                     {/* Description & Actions */}
                     <div className="lg:col-span-5">
-                      <h3 className="font-display text-2xl font-semibold tracking-tight text-[#F5F7FF] sm:text-3xl">
-                        {project.title}
+                      <h3 className="font-display flex items-center gap-3 text-2xl font-semibold tracking-tight text-[#F5F7FF] sm:text-3xl">
+                        <span>{project.title}</span>
+                        {project.id === 'light-of-israel' && <IsraelFlag className="h-5 w-7" />}
                       </h3>
                       <p className="mt-1 text-sm text-[#8EB4FF]">{project.tagline}</p>
 
@@ -651,10 +662,20 @@ export function PortfolioApp() {
 
             <div className="reveal-up flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
               <div className="flex flex-wrap gap-3">
+                <a
+                  href={VERIFIED_LINKS.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#245BFF] px-5 py-3 text-sm font-medium text-[#F5F7FF] transition hover:bg-[#397BFF]"
+                >
+                  <WhatsAppIcon className="h-4 w-4" />
+                  <span>{copy.contact.whatsappBtn}</span>
+                </a>
+
                 <button
                   type="button"
                   onClick={() => setContactOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#245BFF] px-5 py-3 text-sm font-medium text-[#F5F7FF] transition hover:bg-[#397BFF]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm font-medium text-[#F5F7FF] transition hover:border-white/35"
                 >
                   <span>{copy.contact.contactBtn}</span>
                 </button>
@@ -730,6 +751,14 @@ export function PortfolioApp() {
 
           <div className="flex flex-wrap items-center gap-5 text-xs text-[#9296A5]">
             <a
+              href={VERIFIED_LINKS.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-[#F5F7FF]"
+            >
+              WhatsApp ({VERIFIED_LINKS.phoneDisplay})
+            </a>
+            <a
               href={VERIFIED_LINKS.linkedin}
               target="_blank"
               rel="noopener noreferrer"
@@ -772,6 +801,8 @@ export function PortfolioApp() {
           </div>
         </div>
       </footer>
+
+      <MiniDanRunner lang={lang} />
 
       <CaseStudyModal
         project={selectedProject}

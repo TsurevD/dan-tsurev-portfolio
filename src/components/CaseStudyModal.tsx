@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import type { ProjectItem, SiteCopy } from '@/data/content'
+import { IsraelFlag } from './IsraelFlag'
 
 export function CaseStudyModal({
   project,
@@ -46,9 +47,10 @@ export function CaseStudyModal({
             </div>
             <h3
               id="case-study-title"
-              className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-[#F5F7FF] sm:text-3xl"
+              className="font-display mt-1.5 flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-[#F5F7FF] sm:text-3xl"
             >
-              {project.title}
+              <span>{project.title}</span>
+              {project.id === 'light-of-israel' && <IsraelFlag className="h-5 w-7" />}
             </h3>
             <p className="mt-1 text-sm text-[#9296A5]">{project.tagline}</p>
           </div>
