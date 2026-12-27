@@ -14,6 +14,7 @@ export function ProjectPreview({
 }) {
   if (projectId === 'groovetags') return <GrooveTagsPreview hovered={hovered} />
   if (projectId === 'light-of-israel') return <LightOfIsraelPreview hovered={hovered} />
+  if (projectId === 'safari-online') return <SafariOnlinePreview hovered={hovered} />
   return <Yofi3DPreview hovered={hovered} />
 }
 
@@ -284,6 +285,96 @@ function Yofi3DPreview({ hovered }: { hovered: boolean }) {
 
       <div className="absolute bottom-3 left-4 font-mono-tech text-[10px] tracking-[0.2em] text-[#A8C2FF]/80">
         YOFI3D // DIGITAL → PHYSICAL
+      </div>
+    </div>
+  )
+}
+
+function SafariOnlinePreview({ hovered }: { hovered: boolean }) {
+  return (
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#070B14]">
+      <div
+        className="absolute inset-0 transition-opacity duration-700"
+        style={{
+          background:
+            'radial-gradient(circle at 26% 52%, rgba(57,123,255,0.22), transparent 52%), radial-gradient(circle at 76% 48%, rgba(245,188,92,0.2), transparent 55%)',
+          opacity: hovered ? 1 : 0.78,
+        }}
+      />
+      <div className="editorial-grid absolute inset-0 opacity-45" />
+
+      <svg viewBox="0 0 420 220" className="relative z-10 h-full w-full max-w-[400px]" aria-hidden="true">
+        {/* Left: A4 Paper Coloring Sheet with 4 CV Corner Markers */}
+        <g transform="translate(36, 40)">
+          <rect width="102" height="136" rx="6" fill="#0E1424" stroke="#8EB4FF" strokeOpacity="0.45" strokeWidth="1.3" />
+          {/* 4 Fiducial CV corner markers */}
+          <rect x="8" y="8" width="9" height="9" fill="#397BFF" />
+          <rect x="85" y="8" width="9" height="9" fill="#397BFF" />
+          <rect x="8" y="119" width="9" height="9" fill="#397BFF" />
+          <rect x="85" y="119" width="9" height="9" fill="#397BFF" />
+
+          {/* Stylized 2D lion/giraffe sketch silhouette on sheet */}
+          <circle cx="51" cy="58" r="18" fill="rgba(245,188,92,0.16)" stroke="#F5BC5C" strokeWidth="1.5" strokeDasharray="3 2" />
+          <circle cx="51" cy="58" r="11" fill="rgba(245,188,92,0.28)" />
+          <path d="M36 96 C38 78, 64 78, 66 96 Z" fill="rgba(245,188,92,0.22)" stroke="#F5BC5C" strokeWidth="1.3" />
+
+          {/* Animated camera CV scan laser sweeping down the A4 sheet */}
+          <line x1="6" y1="16" x2="96" y2="16" stroke="#F5F7FF" strokeWidth="1.8">
+            <animate attributeName="y1" values="14;122;14" dur={hovered ? '1.9s' : '3.2s'} repeatCount="indefinite" />
+            <animate attributeName="y2" values="14;122;14" dur={hovered ? '1.9s' : '3.2s'} repeatCount="indefinite" />
+          </line>
+        </g>
+
+        {/* Animated transfer particles: 2D Paper -> 3D Savanna */}
+        <path d="M148 108 C184 82, 206 82, 240 106" stroke="#397BFF" strokeOpacity="0.6" strokeWidth="1.5" fill="none" strokeDasharray="5 5">
+          <animate attributeName="stroke-dashoffset" values="20;0" dur={hovered ? '1s' : '2s'} repeatCount="indefinite" />
+        </path>
+        <circle r="3.2" fill="#F5BC5C">
+          <animateMotion path="M148 108 C184 82, 206 82, 240 106" dur={hovered ? '1.3s' : '2.3s'} repeatCount="indefinite" />
+        </circle>
+        <circle r="2.5" fill="#F5F7FF">
+          <animateMotion path="M148 108 C184 82, 206 82, 240 106" begin="0.8s" dur={hovered ? '1.3s' : '2.3s'} repeatCount="indefinite" />
+        </circle>
+
+        {/* Right: Living 3D Savanna World (Three.js stage) */}
+        <g transform="translate(232, 34)">
+          {/* Warm savanna sun */}
+          <circle cx="118" cy="34" r="18" fill="rgba(245, 188, 92, 0.28)">
+            <animate attributeName="r" values="17;22;17" dur="3.6s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="118" cy="34" r="11" fill="rgba(245, 208, 132, 0.78)" />
+
+          {/* Isometric 3D terrain grid */}
+          <polygon
+            points="78,146 8,112 78,78 148,112"
+            fill="rgba(22, 42, 84, 0.52)"
+            stroke="#5C94FF"
+            strokeOpacity="0.55"
+            strokeWidth="1.2"
+          />
+          {/* Flowing river ripple ellipse */}
+          <ellipse cx="96" cy="118" rx="22" ry="8" fill="rgba(57,123,255,0.35)" stroke="#8EB4FF" strokeOpacity="0.7">
+            <animate attributeName="rx" values="20;25;20" dur="2.6s" repeatCount="indefinite" />
+          </ellipse>
+
+          {/* Animated 3D spawned character bobbing on the savanna */}
+          <g>
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 0; 6 -7; 12 0; 6 -5; 0 0"
+              dur={hovered ? '2.1s' : '3.6s'}
+              repeatCount="indefinite"
+            />
+            <ellipse cx="56" cy="110" rx="12" ry="5" fill="rgba(0,0,0,0.45)" />
+            <polygon points="56,64 70,92 56,102 42,92" fill="rgba(245,188,92,0.32)" stroke="#F5D084" strokeWidth="1.5" />
+            <circle cx="56" cy="58" r="10" fill="rgba(245,188,92,0.75)" stroke="#F5F7FF" strokeWidth="1.3" />
+          </g>
+        </g>
+      </svg>
+
+      <div className="absolute bottom-3 left-4 font-mono-tech text-[10px] tracking-[0.18em] text-[#DCE7FF]/85">
+        SAFARI.ONLINE // PAPER SKETCH → 3D WORLD
       </div>
     </div>
   )

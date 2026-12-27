@@ -44,7 +44,6 @@ export function Navbar({
     { id: 'about', label: copy.about },
     { id: 'philosophy', label: copy.philosophy },
     { id: 'projects', label: copy.projects },
-    { id: 'studio', label: copy.studio },
     { id: 'thinking', label: copy.thinking },
     { id: 'contact', label: copy.contact },
   ]

@@ -6,7 +6,6 @@ import { ArrowDown, ArrowUp, ArrowUpRight, MapPin } from 'lucide-react'
 import { SITE_COPY, VERIFIED_LINKS, type Lang, type ProjectItem } from '@/data/content'
 import { CaseStudyModal } from './CaseStudyModal'
 import { ContactDrawer } from './ContactDrawer'
-import { HiggsfieldLab } from './HiggsfieldLab'
 import { IsraelFlag } from './IsraelFlag'
 import { LoadingCurtain } from './LoadingCurtain'
 import { MagneticButton } from './MagneticButton'
@@ -262,10 +261,10 @@ export function PortfolioApp() {
               </div>
             </div>
 
-            {/* Interactive Active 3D Planet Column */}
+            {/* Interactive Active 3D Planet + Orbiting Keywords Column */}
             <div className="relative z-10 flex flex-col items-center lg:col-span-6">
-              <div className="relative h-[380px] w-full max-w-[540px] sm:h-[490px]">
-                <ParticleSphere className="h-full w-full" />
+              <div className="relative h-[400px] w-full max-w-[540px] sm:h-[500px]">
+                <ParticleSphere keywords={copy.hero.orbitKeywords} className="h-full w-full" />
               </div>
 
               <div className="mt-1 flex w-full max-w-[460px] items-center justify-between px-2 font-mono-tech text-[10px] tracking-[0.12em] text-[#9296A5]">
@@ -281,10 +280,10 @@ export function PortfolioApp() {
           {/* Clean architectural bottom bar */}
           <div className="mx-auto mt-10 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono-tech text-[11px] text-[#9296A5]">
-              {copy.hero.keywords.map((kw, idx) => (
+              {copy.hero.bottomTags.map((kw, idx) => (
                 <span key={kw} className="inline-flex items-center gap-5">
                   <span>{kw}</span>
-                  {idx < copy.hero.keywords.length - 1 && (
+                  {idx < copy.hero.bottomTags.length - 1 && (
                     <span className="text-white/20">/</span>
                   )}
                 </span>
@@ -484,8 +483,13 @@ export function PortfolioApp() {
                       <div className="font-mono-tech mt-2 text-xs text-[#9296A5]">
                         {project.displayUrl}
                       </div>
-                      <div className="mt-1 text-xs text-[#DCE2F2]/70">
-                        {project.caseStudy.statusLabel}
+                      <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-[#DCE2F2]">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            project.inDevelopment ? 'bg-amber-400' : 'bg-emerald-400'
+                          }`}
+                        />
+                        <span>{project.caseStudy.statusLabel}</span>
                       </div>
                     </div>
 
@@ -538,34 +542,8 @@ export function PortfolioApp() {
           </div>
         </section>
 
-        {/* ======================== 04 — AI CREATIVE LAB ======================== */}
-        <section
-          id="studio"
-          className="scroll-mt-20 border-b border-white/10 bg-[#07080C] px-4 py-24 sm:px-8 lg:py-32"
-        >
-          <div className="mx-auto max-w-6xl">
-            <div className="reveal-up mb-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-              <div>
-                <div className="font-mono-tech mb-3 text-xs text-[#9296A5]">
-                  {copy.studio.eyebrow}
-                </div>
-                <h2 className="font-display text-[clamp(1.9rem,4vw,3.1rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F5F7FF]">
-                  {copy.studio.title}
-                </h2>
-              </div>
-              <p className="max-w-md text-sm leading-relaxed text-[#9296A5]">
-                {copy.studio.subtitle}
-              </p>
-            </div>
-
-            <div className="reveal-up">
-              <HiggsfieldLab copy={copy.studio} />
-            </div>
-          </div>
-        </section>
-
-        {/* ======================== 05 — FIELD NOTES (SPLIT READER) ======================== */}
-        <section id="thinking" className="scroll-mt-20 border-b border-white/10 px-4 py-24 sm:px-8 lg:py-32">
+        {/* ======================== 04 — FIELD NOTES (SPLIT READER) ======================== */}
+        <section id="thinking" className="scroll-mt-20 border-b border-white/10 bg-[#07080C] px-4 py-24 sm:px-8 lg:py-32">
           <div className="mx-auto max-w-6xl">
             <div className="reveal-up mb-12 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
               <div>
@@ -797,6 +775,14 @@ export function PortfolioApp() {
               className="transition hover:text-[#F5F7FF]"
             >
               Yofi3D
+            </a>
+            <a
+              href={VERIFIED_LINKS.safariOnline}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-[#F5F7FF]"
+            >
+              Safari.online
             </a>
           </div>
         </div>

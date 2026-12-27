@@ -3,7 +3,8 @@ import { VERIFIED_LINKS, type Lang } from '@/data/content'
 
 /**
  * Playful 3D Mini-Dan character that periodically sprints across the bottom edge of the screen
- * with a bouncy two-step running stride, floor shadow, and optional hover/tap greeting.
+ * with a bouncy two-step running stride, floor shadow, and hover/tap WhatsApp greeting.
+ * Runs reliably even on Windows machines where OS "Animation effects" is disabled.
  */
 export function MiniDanRunner({ lang }: { lang: Lang }) {
   const [running, setRunning] = useState(false)
@@ -24,7 +25,6 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
 
   const triggerRun = useCallback(() => {
     if (typeof window === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (runningRef.current) return
 
     const nextDir = runCountRef.current % 2 === 0 ? 'ltr' : 'rtl'
@@ -36,27 +36,29 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
     setRunning(true)
   }, [])
 
-  // Schedule periodic runs + bottom-of-page scroll trigger
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    // Initial run ~4.5s after landing so the visitor sees him sprint by!
+    // Preload sprite so first sprint starts instantaneously without pop-in
+    const preload = new window.Image()
+    preload.src = '/images/dan-runner.webp'
+
+    // First sprint ~3.2s after opening the site
     const firstTimer = window.setTimeout(() => {
       triggerRun()
-    }, 4500)
+    }, 3200)
 
-    // Periodic encore every 28s
+    // Periodic sprint every 24s
     const interval = window.setInterval(() => {
       triggerRun()
-    }, 28000)
+    }, 24000)
 
-    // Also trigger once when the visitor reaches the bottom 15% of the page
+    // Also sprint when visitor scrolls down into the Contact / Footer zone
     let bottomTriggered = false
     const onScroll = () => {
       const scrolledTo = window.scrollY + window.innerHeight
       const total = document.documentElement.scrollHeight
-      if (!bottomTriggered && total > 1200 && scrolledTo >= total - 240) {
+      if (!bottomTriggered && total > 1100 && scrolledTo >= total - 260) {
         bottomTriggered = true
         triggerRun()
       }
@@ -70,15 +72,14 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
     }
   }, [triggerRun])
 
-  // Drive smooth 60fps horizontal sprint + energetic bouncy footstep stride
   useEffect(() => {
     if (!running) return
 
     let rafId = 0
     let lastTime = performance.now()
-    let progress = 0 // 0 -> 1 across screen
+    let progress = 0
     let stridePhase = 0
-    const durationSec = window.innerWidth < 640 ? 4.6 : 6.4
+    const durationSec = window.innerWidth < 640 ? 4.8 : 6.5
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000)
@@ -86,7 +87,7 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
 
       if (!pausedRef.current) {
         progress += dt / durationSec
-        stridePhase += dt * 15.5 // crisp fast running cadence
+        stridePhase += dt * 16.0
       }
 
       const vw = window.innerWidth
@@ -94,11 +95,10 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
       const endX = direction === 'ltr' ? vw + 110 : -110
       const x = startX + (endX - startX) * progress
 
-      // Bouncy running gait: absolute sine wave hop + rhythmic stride tilt
-      const hop = pausedRef.current ? 0 : Math.abs(Math.sin(stridePhase)) * 13
-      const rock = pausedRef.current ? 0 : Math.sin(stridePhase) * 5.5
-      const forwardLean = pausedRef.current ? 0 : direction === 'ltr' ? 7 : -7
-      const squashY = pausedRef.current ? 1 : 1 + Math.abs(Math.sin(stridePhase)) * 0.045
+      const hop = pausedRef.current ? 0 : Math.abs(Math.sin(stridePhase)) * 14
+      const rock = pausedRef.current ? 0 : Math.sin(stridePhase) * 6
+      const forwardLean = pausedRef.current ? 0 : direction === 'ltr' ? 7.5 : -7.5
+      const squashY = pausedRef.current ? 1 : 1 + Math.abs(Math.sin(stridePhase)) * 0.05
       const flipScaleX = direction === 'ltr' ? 1 : -1
 
       if (containerRef.current) {
@@ -110,9 +110,9 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
         ).toFixed(1)}deg) scale(${flipScaleX}, ${squashY.toFixed(3)})`
       }
       if (shadowRef.current) {
-        const shadowScale = pausedRef.current ? 1 : 1 - (hop / 13) * 0.32
+        const shadowScale = pausedRef.current ? 1 : 1 - (hop / 14) * 0.34
         shadowRef.current.style.transform = `translateX(-50%) scale(${shadowScale.toFixed(2)})`
-        shadowRef.current.style.opacity = `${(0.55 * shadowScale).toFixed(2)}`
+        shadowRef.current.style.opacity = `${(0.58 * shadowScale).toFixed(2)}`
       }
 
       if (progress >= 1) {
@@ -136,7 +136,7 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-32 overflow-hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-36 overflow-hidden"
     >
       <div
         ref={containerRef}
@@ -175,11 +175,10 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
               src="/images/dan-runner.webp"
               alt=""
               draggable={false}
-              className="h-20 w-auto select-none drop-shadow-[0_6px_14px_rgba(36,91,255,0.32)] sm:h-24"
+              className="h-20 w-auto select-none drop-shadow-[0_6px_14px_rgba(36,91,255,0.35)] sm:h-24"
             />
           </div>
 
-          {/* Ground contact shadow */}
           <div
             ref={shadowRef}
             className="pointer-events-none absolute -bottom-0.5 left-1/2 h-2 w-12 -translate-x-1/2 rounded-full bg-black/75 blur-[2px]"

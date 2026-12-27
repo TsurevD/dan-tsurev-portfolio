@@ -9,12 +9,13 @@ export interface TimelineItem {
 }
 
 export interface ProjectItem {
-  id: 'groovetags' | 'light-of-israel' | 'yofi3d'
+  id: 'groovetags' | 'light-of-israel' | 'yofi3d' | 'safari-online'
   index: string
   title: string
   tagline: string
   url: string
   displayUrl: string
+  inDevelopment?: boolean
   accent: string
   accentSoft: string
   shortDescription: string
@@ -49,7 +50,6 @@ export interface SiteCopy {
     about: string
     philosophy: string
     projects: string
-    studio: string
     thinking: string
     contact: string
     cta: string
@@ -67,12 +67,11 @@ export interface SiteCopy {
     headlineLine2: string
     subtitle: string
     supporting: string
-    keywords: string[]
+    orbitKeywords: [string, string, string, string, string]
+    bottomTags: string[]
     ctaPrimary: string
     ctaSecondary: string
     scrollHint: string
-    portraitCaption: string
-    portraitLocation: string
     globeHint: string
     globeOrigin: string
   }
@@ -100,6 +99,7 @@ export interface SiteCopy {
     projectPrefix: string
     roleLabel: string
     visitLabel: string
+    previewDomainLabel: string
     caseStudyLabel: string
     closeLabel: string
     focusLabel: string
@@ -108,63 +108,6 @@ export interface SiteCopy {
     approachLabel: string
     highlightsLabel: string
     items: ProjectItem[]
-  }
-  studio: {
-    eyebrow: string
-    title: string
-    subtitle: string
-    statusLocked: string
-    authNote: string
-    ownerModeTab: string
-    apiKeyTab: string
-    connectTitle: string
-    connectSubtitle: string
-    ownerPassphraseLabel: string
-    ownerPassphrasePlaceholder: string
-    ownerUnlockBtn: string
-    ownerUnavailable: string
-    keyIdLabel: string
-    keyIdPlaceholder: string
-    keySecretLabel: string
-    connectKeyBtn: string
-    connecting: string
-    disconnectBtn: string
-    connectedAsOwner: string
-    connectedAsKey: string
-    encryptionMissingWarning: string
-    creditsTitle: string
-    creditsExplanation: string
-    manageBalanceLink: string
-    usageCompleted: string
-    usageEstimatedUsd: string
-    refreshUsage: string
-    modeImage: string
-    modeVideo: string
-    modelLabel: string
-    promptLabel: string
-    promptPlaceholder: string
-    aspectRatioLabel: string
-    durationLabel: string
-    resolutionLabel: string
-    estimateBtn: string
-    estimating: string
-    estimatedCostLabel: string
-    generateBtn: string
-    submitting: string
-    cancelBtn: string
-    historyTitle: string
-    historyEmpty: string
-    clearHistory: string
-    downloadBtn: string
-    openFullBtn: string
-    statusLabels: {
-      queued: string
-      in_progress: string
-      completed: string
-      failed: string
-      nsfw: string
-    }
-    sdkDisclosure: string
   }
   thinking: {
     eyebrow: string
@@ -221,8 +164,7 @@ export const VERIFIED_LINKS = {
   groovetags: 'https://gtags.link/',
   lightOfIsrael: 'https://lightofisrael.world',
   yofi3d: 'https://tsurevd.github.io/yofi3d-site/',
-  higgsfieldConsole: 'https://open.higgsfield.ai',
-  higgsfieldDocs: 'https://docs.higgsfield.ai',
+  safariOnline: 'https://safari.online',
 } as const
 
 export const SITE_COPY: Record<Lang, SiteCopy> = {
@@ -230,13 +172,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
     meta: {
       title: 'Dan Tsurev — Product Builder, Data & Projects',
       description:
-        'Dan Tsurev — aspiring entrepreneur and product builder in Tel Aviv working across data analytics, marketing tools, 3D printing, and AI.',
+        'Dan Tsurev — aspiring entrepreneur and product builder in Tel Aviv working across data analytics, marketing tools, interactive 3D, and AI.',
     },
     nav: {
       about: 'About',
       philosophy: 'Philosophy',
       projects: 'Projects',
-      studio: 'AI Lab',
       thinking: 'Notes',
       contact: 'Contact',
       cta: 'Get in touch',
@@ -254,13 +195,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       headlineLine2: 'I build them.',
       subtitle: 'Aspiring entrepreneur, product builder, and data analyst.',
       supporting:
-        'Based in Israel. I started in web and marketing analytics, and today I design and ship practical products—from link attribution tools to custom 3D-printed objects.',
-      keywords: ['DATA', 'PRODUCTS', 'MARKETING', 'AI', 'CODE', '3D'],
-      ctaPrimary: 'See what I built',
+        'Based in Israel. I started in web and marketing analytics, and today I design and build practical projects—from link attribution and interactive 3D worlds to custom 3D-printed objects.',
+      orbitKeywords: ['BUSINESS', 'IDEAS', 'AI', 'DATA', 'GROWTH'],
+      bottomTags: ['SQL & PYTHON', 'PRODUCT ANALYTICS', 'WEB & 3D', 'MARKETING TECH', 'AI WORKFLOWS'],
+      ctaPrimary: 'See my projects',
       ctaSecondary: 'Say hello',
       scrollHint: 'Scroll',
-      portraitCaption: 'Dan Tsurev',
-      portraitLocation: 'Tel Aviv · 32.08°N, 34.78°E',
       globeHint: 'Drag globe to spin',
       globeOrigin: 'TLV 32.08°N 34.78°E',
     },
@@ -272,7 +212,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         'Over time, analyzing products made me want to build my own. I like taking an idea from a blank page to something a person can actually open, scan, click, or hold in their hands.',
         "I'm still early on the founder path—learning in public, testing small bets, and building useful tools without pretending to have all the answers.",
       ],
-      pillarLabel: 'Data Analytics · Marketing Tech · Web Products · 3D Printing · AI',
+      pillarLabel: 'Data Analytics · Marketing Tech · Web & 3D Products · 3D Printing · AI',
       portraitBadge: 'Tel Aviv, Israel',
       portraitNote: 'Data analyst by training, product builder by habit.',
       timelineTitle: 'What I work with',
@@ -295,26 +235,26 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         },
         {
           index: '03',
-          title: 'Digital & Physical Products',
+          title: 'Web, 3D & Physical Products',
           subtitle: 'Hands-on building',
           description:
-            'Writing TypeScript and React apps, wiring backends, and combining 3D printing with NFC to ship tangible products.',
-          tags: ['TypeScript', 'React', '3D Printing'],
+            'Writing TypeScript, React, and Three.js apps, wiring backends, and combining 3D printing with NFC to create tangible products.',
+          tags: ['TypeScript', 'React · Three.js', '3D Printing'],
         },
         {
           index: '04',
           title: 'AI & Automation',
           subtitle: 'Practical speed',
           description:
-            'Using modern AI SDKs, workflow automation, and generative media tools to prototype and ship faster as a solo builder.',
-          tags: ['Higgsfield SDK', 'Automation', 'AI Workflows'],
+            'Using modern AI tools, computer vision, and workflow automation to prototype and ship faster as a solo builder.',
+          tags: ['AI Workflows', 'Automation', 'Prototyping'],
         },
         {
           index: '05',
           title: 'First Independent Projects',
           subtitle: 'Learning by shipping',
           description:
-            'Taking the first steps as a beginning founder in Israel—testing real ideas like GrooveTags, Light of Israel, and Yofi3D in the open.',
+            'Taking the first steps as a beginning founder in Israel—launching Light of Israel and Yofi3D while developing GrooveTags and Safari.online.',
           tags: ['Tel Aviv', 'Early Stage', 'Real Builds'],
         },
       ],
@@ -337,53 +277,24 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
     },
     projects: {
       eyebrow: '03 — Projects',
-      headline: 'Three things I built and shipped.',
+      headline: 'What I build and develop.',
       subtitle:
-        'Live projects across marketing infrastructure, community storytelling, and custom 3D production. No inflated claims or invented numbers.',
+        'Live initiatives and active products in development—across social impact, custom 3D manufacturing, marketing tracking, and interactive 3D worlds.',
       projectPrefix: 'Project',
       roleLabel: 'Role',
       visitLabel: 'Open site',
+      previewDomainLabel: 'Domain',
       caseStudyLabel: 'Details',
       closeLabel: 'Close',
       focusLabel: 'Focus',
       overviewLabel: 'What it is',
-      problemLabel: 'Why I built it',
+      problemLabel: 'Why I am building it',
       approachLabel: 'How it works',
       highlightsLabel: 'What is inside',
       items: [
         {
-          id: 'groovetags',
-          index: '01',
-          title: 'GrooveTags',
-          tagline: 'Smart links, dynamic QR codes, and NFC tracking',
-          url: VERIFIED_LINKS.groovetags,
-          displayUrl: 'gtags.link',
-          accent: '#245BFF',
-          accentSoft: 'rgba(36, 91, 255, 0.16)',
-          shortDescription:
-            'Marketing platform combining short links, QR codes, NFC tags, UTM parameters, deep linking, and click attribution in one place.',
-          focus: ['Marketing analytics', 'Tracking infrastructure', 'Deep linking'],
-          tags: ['Smart Links', 'QR', 'NFC', 'UTM', 'Deep Linking', 'Attribution'],
-          caseStudy: {
-            overview:
-              'GrooveTags connects physical touchpoints (packaging, posters, NFC stands) with clean digital campaign tracking.',
-            problem:
-              'Teams usually manage short links in one service, QR codes in another, and spreadsheets for UTMs—losing track of which offline placement actually drove visits.',
-            approach:
-              'I built a single tool for creating short smart links, dynamic QR codes, and NFC actions with structured UTM tags, device/geo routing, and click reporting.',
-            highlights: [
-              'Short links, dynamic QR codes, and NFC tag management in one dashboard',
-              'Built-in UTM builder and clean redirect routing',
-              'Deep linking support across mobile and web destinations',
-              'Click, source, geography, and device reporting',
-            ],
-            role: 'Creator & Developer',
-            statusLabel: 'Live',
-          },
-        },
-        {
           id: 'light-of-israel',
-          index: '02',
+          index: '01',
           title: 'Light of Israel',
           tagline: 'Social initiative uniting Jews worldwide & connecting to Jewish traditions',
           url: VERIFIED_LINKS.lightOfIsrael,
@@ -405,15 +316,15 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
               'Unites participants from Israel and the global Jewish diaspora in one shared canvas',
               'Highlights Jewish traditions, heritage, and personal family stories',
               'Interactive photo mosaic where every light becomes part of a collective picture',
-              'Accessible multilingual-friendly web experience across mobile and desktop',
+              'Accessible web experience across mobile and desktop',
             ],
             role: 'Creator',
-            statusLabel: 'Social Initiative',
+            statusLabel: 'Live · Social Initiative',
           },
         },
         {
           id: 'yofi3d',
-          index: '03',
+          index: '02',
           title: 'Yofi3D',
           tagline: 'Custom 3D-printed objects and NFC stands',
           url: VERIFIED_LINKS.yofi3d,
@@ -435,79 +346,78 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
               'Live web catalog and interactive customizer preview',
               'Designed for real multi-color FDM production workflows',
               'Combines 3D-printed parts with embedded NFC tags',
-              'End-to-end practice in designing, pricing, and shipping physical items',
+              'End-to-end practice in designing and shipping physical items',
             ],
             role: 'Maker & Developer',
             statusLabel: 'Live',
           },
         },
+        {
+          id: 'groovetags',
+          index: '03',
+          title: 'GrooveTags',
+          tagline: 'Smart links, dynamic QR codes, and NFC tracking',
+          url: VERIFIED_LINKS.groovetags,
+          displayUrl: 'gtags.link',
+          inDevelopment: true,
+          accent: '#245BFF',
+          accentSoft: 'rgba(36, 91, 255, 0.16)',
+          shortDescription:
+            'Currently in active development: a marketing platform combining short links, dynamic QR codes, NFC tags, UTM parameters, deep linking, and click attribution.',
+          focus: ['Marketing analytics', 'Tracking infrastructure', 'Deep linking'],
+          tags: ['In Development', 'Smart Links', 'QR', 'NFC', 'UTM', 'Attribution'],
+          caseStudy: {
+            overview:
+              'GrooveTags (currently in development) connects physical touchpoints—packaging, posters, and NFC stands—with clean digital campaign tracking.',
+            problem:
+              'Teams usually manage short links in one service, QR codes in another, and spreadsheets for UTMs—losing track of which offline placement actually drove visits.',
+            approach:
+              'Building a unified platform for short smart links, dynamic QR codes, and NFC actions with structured UTM tags, device/geo routing, and click reporting.',
+            highlights: [
+              'Unified short-link, dynamic QR code, and NFC tag management',
+              'Structured UTM builder and redirect routing rules',
+              'Mobile deep linking support across physical and digital channels',
+              'Click, source, geography, and device analytics architecture',
+            ],
+            role: 'Creator & Developer',
+            statusLabel: 'In Development',
+          },
+        },
+        {
+          id: 'safari-online',
+          index: '04',
+          title: 'Safari.online',
+          tagline: 'Interactive 3D savanna that brings kids’ colored drawings to life',
+          url: VERIFIED_LINKS.safariOnline,
+          displayUrl: 'safari.online',
+          inDevelopment: true,
+          accent: '#4F8BFF',
+          accentSoft: 'rgba(79, 139, 255, 0.16)',
+          shortDescription:
+            'Currently in development: an interactive 3D family web experience where a child colors an animal on paper or screen, scans it, and watches their drawing come alive inside a 3D savanna.',
+          focus: ['Interactive 3D (Three.js)', 'Paper-to-3D scanner', 'Family & kids edutainment'],
+          tags: ['In Development', 'Three.js', 'WebGL', 'Computer Vision', 'Web Audio API', 'Family'],
+          caseStudy: {
+            overview:
+              'Safari.online turns children’s hand-colored animal sheets into living 3D characters roaming an interactive African savanna in the browser, on tablets, or on a big TV screen.',
+            problem:
+              'Kids love coloring on real paper, while most screen games are passive. Connecting hands-on drawing with an immediate living 3D world turns creativity into shared family play.',
+            approach:
+              'Developing a browser-based Three.js world with 16 animated savanna species, corner-marker paper scanning to project custom textures onto 3D models, procedural Web Audio savanna soundscapes, and QR second-screen mode.',
+            highlights: [
+              'Scan a printed & colored A4 animal sheet or color directly on screen to spawn it in 3D',
+              '16 animated savanna animals walking, grazing, drinking by the river, and chasing treats',
+              'Procedural African music and ambient nature audio generated live via Web Audio API',
+              'Second-screen QR flow for projecting the shared savanna onto a living-room TV or iPad',
+            ],
+            role: 'Creator & Developer',
+            statusLabel: 'In Development',
+          },
+        },
       ],
     },
-    studio: {
-      eyebrow: '04 — Creative Lab',
-      title: 'AI Media Workbench',
-      subtitle:
-        'A working image and video generator wired to the official Higgsfield SDK on Cloudflare Workers.',
-      statusLocked: 'Not connected',
-      authNote:
-        'Real API calls only—no pre-rendered demo clips. Unlock with the studio passphrase or connect your own Higgsfield key.',
-      ownerModeTab: 'Studio Passphrase',
-      apiKeyTab: 'Your API Key',
-      connectTitle: 'Connect Higgsfield',
-      connectSubtitle:
-        'Enter your Higgsfield developer key pair from open.higgsfield.ai. Your secret is encrypted on the server in an HttpOnly session cookie and never stored in the browser.',
-      ownerPassphraseLabel: 'Passphrase',
-      ownerPassphrasePlaceholder: 'Enter studio passphrase',
-      ownerUnlockBtn: 'Unlock studio',
-      ownerUnavailable:
-        'Owner passphrase mode is not set on this deployment yet. Switch to "Your API Key" to connect directly with a Higgsfield key.',
-      keyIdLabel: 'Key ID',
-      keyIdPlaceholder: 'Paste your Key ID',
-      keySecretLabel: 'Key Secret',
-      connectKeyBtn: 'Verify & connect',
-      connecting: 'Checking key…',
-      disconnectBtn: 'Disconnect',
-      connectedAsOwner: 'Studio unlocked',
-      connectedAsKey: 'Key connected',
-      encryptionMissingWarning:
-        'Server secret SESSION_SECRET is not set yet, so key encryption is disabled.',
-      creditsTitle: '30-Day Usage & Balance',
-      creditsExplanation:
-        'Higgsfield bills API calls from a prepaid USD balance on open.higgsfield.ai. Below is live 30-day usage from your key plus per-run cost checks.',
-      manageBalanceLink: 'Open billing at open.higgsfield.ai',
-      usageCompleted: 'Completed (30d)',
-      usageEstimatedUsd: 'Est. spend (30d)',
-      refreshUsage: 'Refresh',
-      modeImage: 'Image',
-      modeVideo: 'Video',
-      modelLabel: 'Model',
-      promptLabel: 'Prompt',
-      promptPlaceholder: 'Describe the shot, subject, lighting, and camera movement…',
-      aspectRatioLabel: 'Aspect',
-      durationLabel: 'Length',
-      resolutionLabel: 'Quality',
-      estimateBtn: 'Check cost',
-      estimating: 'Checking…',
-      estimatedCostLabel: 'Estimated cost',
-      generateBtn: 'Run generation',
-      submitting: 'Starting…',
-      cancelBtn: 'Cancel',
-      historyTitle: 'Recent runs',
-      historyEmpty: 'Your generated images and videos from this browser session will show up here.',
-      clearHistory: 'Clear list',
-      downloadBtn: 'Download',
-      openFullBtn: 'Open',
-      statusLabels: {
-        queued: 'Queued',
-        in_progress: 'Rendering…',
-        completed: 'Done',
-        failed: 'Failed',
-        nsfw: 'Filtered',
-      },
-      sdkDisclosure: '@higgsfield/client v2 · Cloudflare Workers',
-    },
     thinking: {
-      eyebrow: '05 — Field Notes',
+      eyebrow: '04 — Field Notes',
       headline: 'How I approach work and projects.',
       subtitle: 'Short, practical notes from working with data, marketing, and early product builds.',
       principleLabel: 'Rule of thumb',
@@ -558,8 +468,8 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Ship small and iterate',
           summary: 'A working v1 beats a polished slide deck.',
           editorial:
-            'Whether it is a web app or a 3D-printed NFC stand, putting a real version into someone’s hands teaches more in ten minutes than weeks of planning alone.',
-          principle: 'Put a working version online, watch, and improve.',
+            'Whether it is a web app, a 3D world, or a printed NFC stand, putting a real version into someone’s hands teaches more in ten minutes than weeks of planning alone.',
+          principle: 'Put a working version in front of people, watch, and improve.',
           tags: ['Prototyping', 'Shipping'],
         },
         {
@@ -575,7 +485,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
     },
     contact: {
-      eyebrow: '06 — Contact',
+      eyebrow: '05 — Contact',
       headline: 'Have an idea or role in mind? Let’s talk.',
       text: "I'm always glad to connect with builders, analysts, and teams—whether it's about a product idea, data & analytics work, or a practical collaboration.",
       contactBtn: 'Write a message',
@@ -594,8 +504,8 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         topics: [
           'Project or product idea',
           'Light of Israel initiative',
+          'GrooveTags / Safari.online / Yofi3D',
           'Data / Marketing Analytics',
-          'GrooveTags / Yofi3D',
           'Just saying hi',
         ],
         messageLabel: 'Message',
@@ -624,13 +534,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
     meta: {
       title: 'Дан Цурев — Продукты, данные и проекты',
       description:
-        'Дан Цурев — начинающий предприниматель, аналитик данных и создатель цифровых продуктов из Тель-Авива. Проекты: GrooveTags, Light of Israel, Yofi3D.',
+        'Дан Цурев — начинающий предприниматель, аналитик данных и создатель цифровых продуктов из Тель-Авива. Light of Israel, Yofi3D, GrooveTags, Safari.online.',
     },
     nav: {
       about: 'Обо мне',
       philosophy: 'Принцип',
       projects: 'Проекты',
-      studio: 'AI-студия',
       thinking: 'Заметки',
       contact: 'Контакт',
       cta: 'Написать',
@@ -648,13 +557,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       headlineLine2: 'Делаю из них продукты.',
       subtitle: 'Начинающий предприниматель, аналитик данных и создатель продуктов.',
       supporting:
-        'Живу в Израиле. Начинал с веб- и маркетинговой аналитики, а сейчас шаг за шагом запускаю собственные прикладные проекты — от сервиса умных ссылок и NFC до кастомной 3D-печати.',
-      keywords: ['ДАННЫЕ', 'ПРОДУКТЫ', 'МАРКЕТИНГ', 'ИИ', 'КОД', '3D'],
-      ctaPrimary: 'Посмотреть проекты',
+        'Живу в Израиле. Начинал с веб- и маркетинговой аналитики, а сейчас шаг за шагом создаю собственные прикладные проекты — от социальных инициатив и интерактивных 3D-миров до сервиса умных ссылок и 3D-печати.',
+      orbitKeywords: ['БИЗНЕС', 'ИДЕИ', 'ИИ', 'ДАННЫЕ', 'РОСТ'],
+      bottomTags: ['SQL И PYTHON', 'АНАЛИТИКА', 'ВЕБ И 3D', 'МАРКЕТИНГ', 'ИИ НА ПРАКТИКЕ'],
+      ctaPrimary: 'Смотреть проекты',
       ctaSecondary: 'Связаться',
       scrollHint: 'Вниз',
-      portraitCaption: 'Дан Цурев',
-      portraitLocation: 'Тель-Авив · 32.08°N, 34.78°E',
       globeHint: 'Крутите глобус мышью',
       globeOrigin: 'TLV 32.08°N 34.78°E',
     },
@@ -663,10 +571,10 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       headline: 'От цифр и гипотез — к живым рабочим вещам.',
       paragraphs: [
         'Я начинающий предприниматель в Израиле с базой в аналитике данных и маркетинге. С 2020 года работаю с SQL, Python, когортным и RFM-анализом и BI-дашбордами — помогаю отвечать на конкретные вопросы бизнеса.',
-        'Со временем мне стало мало просто анализировать чужие продукты — захотелось собирать свои. Мне нравится путь от пустого файла до понятного инструмента, которым реально пользуются люди.',
+        'Со временем мне стало мало просто анализировать чужие продукты — захотелось собирать свои. Мне нравится путь от пустого файла до понятного проекта, которым реально пользуются люди.',
         'Я в самом начале своего пути в собственных проектах: много учусь на практике, проверяю небольшие идеи и делаю полезные вещи без лишнего пафоса.',
       ],
-      pillarLabel: 'Аналитика данных · Маркетинг · Веб-продукты · 3D-печать · ИИ',
+      pillarLabel: 'Аналитика данных · Маркетинг · Веб и 3D-проекты · 3D-печать · ИИ',
       portraitBadge: 'Тель-Авив, Израиль',
       portraitNote: 'Аналитик по опыту, мейкер по привычке.',
       timelineTitle: 'На чём строю работу',
@@ -689,26 +597,26 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         },
         {
           index: '03',
-          title: 'Веб-сервисы и 3D-печать',
+          title: 'Веб, интерактивное 3D и печать',
           subtitle: 'Руками в коде и железе',
           description:
-            'Пишу веб-приложения на TypeScript и React, а параллельно соединяю многоцветную 3D-печать с NFC-метками.',
-          tags: ['TypeScript', 'React', '3D-печать'],
+            'Пишу веб-приложения на TypeScript, React и Three.js, а параллельно соединяю многоцветную 3D-печать с NFC-метками.',
+          tags: ['TypeScript', 'React · Three.js', '3D-печать'],
         },
         {
           index: '04',
           title: 'ИИ и автоматизация',
           subtitle: 'Практический инструмент',
           description:
-            'Использую современные AI-инструменты, SDK и автоматизацию, чтобы в одиночку собирать прототипы и медиа в разы быстрее.',
-          tags: ['Higgsfield SDK', 'Автоматизация', 'AI-воркфлоу'],
+            'Использую современные AI-инструменты, компьютерное зрение и автоматизацию, чтобы в одиночку собирать прототипы в разы быстрее.',
+          tags: ['ИИ на практике', 'Автоматизация', 'Прототипы'],
         },
         {
           index: '05',
           title: 'Первые свои проекты',
           subtitle: 'Обучение через практику',
           description:
-            'Делаю первые шаги как начинающий основатель в Израиле: запускаю GrooveTags, Light of Israel и Yofi3D и учусь на реальном отклике.',
+            'Делаю первые шаги как начинающий основатель в Израиле: развиваю запущенные Light of Israel и Yofi3D и готовлю к релизу GrooveTags и Safari.online.',
           tags: ['Тель-Авив', 'Первые запуски', 'Практика'],
         },
       ],
@@ -731,53 +639,24 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
     },
     projects: {
       eyebrow: '03 — Проекты',
-      headline: 'Что я уже собрал и запустил.',
+      headline: 'Что я запускаю и разрабатываю.',
       subtitle:
-        'Три живых проекта: сервис маркетинговых ссылок, общественная фотомозаика и студия кастомной 3D-печати. Только реальная функциональность, без придуманных метрик.',
+        'Живые запущенные инициативы и продукты в активной разработке: от международного социального проекта и 3D-печати до маркетингового трекинга и детского интерактивного 3D-мира.',
       projectPrefix: 'Проект',
       roleLabel: 'Роль',
       visitLabel: 'Открыть сайт',
+      previewDomainLabel: 'Домен',
       caseStudyLabel: 'Подробнее',
       closeLabel: 'Закрыть',
       focusLabel: 'Направление',
       overviewLabel: 'Суть проекта',
-      problemLabel: 'Зачем сделал',
+      problemLabel: 'Зачем создаю',
       approachLabel: 'Как устроено',
       highlightsLabel: 'Что внутри',
       items: [
         {
-          id: 'groovetags',
-          index: '01',
-          title: 'GrooveTags',
-          tagline: 'Умные ссылки, динамические QR-коды и NFC с аналитикой',
-          url: VERIFIED_LINKS.groovetags,
-          displayUrl: 'gtags.link',
-          accent: '#245BFF',
-          accentSoft: 'rgba(36, 91, 255, 0.16)',
-          shortDescription:
-            'Сервис для маркетологов и малого бизнеса: короткие ссылки, QR-коды, NFC-метки, конструктор UTM, deep linking и понятная статистика переходов.',
-          focus: ['Маркетинговая аналитика', 'Трекинг ссылок', 'Deep linking'],
-          tags: ['Smart Links', 'QR-коды', 'NFC', 'UTM', 'Deep Linking', 'Атрибуция'],
-          caseStudy: {
-            overview:
-              'GrooveTags связывает физические носители (упаковку, тейбл-тенты, постеры, NFC-подставки) с точной веб-аналитикой.',
-            problem:
-              'Обычно короткие ссылки делают в одном сервисе, QR-коды генерируют в другом, а UTM ведут в таблице — в итоге непонятно, какая офлайн-точка реально приводит людей.',
-            approach:
-              'Собрал единую платформу, где можно управлять ссылками, динамическими QR и NFC-сценариями, задавать правила перенаправления и видеть статистику по источникам, гео и устройствам.',
-            highlights: [
-              'Управление короткими ссылками, QR-кодами и NFC в одном окне',
-              'Встроенная разметка UTM и гибкая маршрутизация трафика',
-              'Deep linking для корректного открытия мобильных приложений и веб-страниц',
-              'Отчёты по кликам, источникам, странам и типам устройств',
-            ],
-            role: 'Автор и разработчик',
-            statusLabel: 'Работает',
-          },
-        },
-        {
           id: 'light-of-israel',
-          index: '02',
+          index: '01',
           title: 'Light of Israel',
           tagline: 'Социальная инициатива: объединение евреев мира и приобщение к традициям',
           url: VERIFIED_LINKS.lightOfIsrael,
@@ -802,12 +681,12 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
               'Удобный современный веб-формат для телефонов и компьютеров',
             ],
             role: 'Автор социальной инициативы',
-            statusLabel: 'Социальная инициатива',
+            statusLabel: 'Работает · Социальная инициатива',
           },
         },
         {
           id: 'yofi3d',
-          index: '03',
+          index: '02',
           title: 'Yofi3D',
           tagline: 'Персонализированная 3D-печать и NFC-стенды',
           url: VERIFIED_LINKS.yofi3d,
@@ -835,73 +714,72 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
             statusLabel: 'Витрина онлайн',
           },
         },
+        {
+          id: 'groovetags',
+          index: '03',
+          title: 'GrooveTags',
+          tagline: 'Умные ссылки, динамические QR-коды и NFC с аналитикой',
+          url: VERIFIED_LINKS.groovetags,
+          displayUrl: 'gtags.link',
+          inDevelopment: true,
+          accent: '#245BFF',
+          accentSoft: 'rgba(36, 91, 255, 0.16)',
+          shortDescription:
+            'Сейчас в разработке: маркетинговая платформа, объединяющая короткие ссылки, динамические QR-коды, NFC-метки, конструктор UTM, deep linking и атрибуцию кликов.',
+          focus: ['Маркетинговая аналитика', 'Трекинг ссылок', 'Deep linking'],
+          tags: ['В разработке', 'Smart Links', 'QR-коды', 'NFC', 'UTM', 'Атрибуция'],
+          caseStudy: {
+            overview:
+              'GrooveTags (сейчас в разработке) связывает физические носители — упаковку, постеры, тейбл-тенты и NFC-подставки — с точной веб-аналитикой.',
+            problem:
+              'Обычно короткие ссылки делают в одном сервисе, QR-коды генерируют в другом, а UTM ведут в таблице — в итоге непонятно, какая офлайн-точка реально приводит людей.',
+            approach:
+              'Разрабатываю единую платформу для управления умными ссылками, динамическими QR и NFC-сценариями с правилами маршрутизации и отчётами по источникам, гео и устройствам.',
+            highlights: [
+              'Единое управление короткими ссылками, QR-кодами и NFC',
+              'Встроенная разметка UTM и гибкая маршрутизация трафика',
+              'Deep linking для открытия мобильных приложений и веб-страниц',
+              'Архитектура аналитики кликов, источников, географии и устройств',
+            ],
+            role: 'Автор и разработчик',
+            statusLabel: 'В разработке',
+          },
+        },
+        {
+          id: 'safari-online',
+          index: '04',
+          title: 'Safari.online',
+          tagline: 'Интерактивный 3D-мир саванны, где оживают детские раскраски',
+          url: VERIFIED_LINKS.safariOnline,
+          displayUrl: 'safari.online',
+          inDevelopment: true,
+          accent: '#4F8BFF',
+          accentSoft: 'rgba(79, 139, 255, 0.16)',
+          shortDescription:
+            'Сейчас в разработке: семейный интерактивный 3D-проект. Ребёнок раскрашивает шаблон животного на бумаге или экране, сканирует лист — и его рисунок оживает в 3D-саванне.',
+          focus: ['Интерактивное 3D (Three.js)', 'Оживление бумажных рисунков', 'Семейный проект'],
+          tags: ['В разработке', 'Three.js', 'WebGL', 'CV-сканер листа', 'Web Audio API', 'Для детей'],
+          caseStudy: {
+            overview:
+              'Safari.online превращает раскрашенные детьми бумажные шаблоны животных в живых 3D-обитателей африканской саванны в браузере, на iPad или большом экране телевизора.',
+            problem:
+              'Детям важно рисовать руками на настоящей бумаге, а большинство игр на экране пассивны. Связка бумажной раскраски с живым 3D-миром превращает творчество в общую семейную игру.',
+            approach:
+              'Разрабатываю веб-мир на Three.js: 16 анимированных видов животных саванны, распознавание раскрашенного листа A4 по угловым меткам с переносом текстуры на 3D-модель, процедурный звук саванны через Web Audio API и вывод на ТВ по QR-коду.',
+            highlights: [
+              'Сканирование бумажной раскраски A4 камерой или раскрашивание прямо на экране',
+              '16 животных саванны с живым поведением: гуляют, пьют у реки и бегут за угощением',
+              'Процедурная африканская музыка и звуки природы в реальном времени на Web Audio API',
+              'Режим второго экрана по QR-коду для вывода общей саванны на телевизор или планшет',
+            ],
+            role: 'Автор и разработчик',
+            statusLabel: 'В разработке',
+          },
+        },
       ],
     },
-    studio: {
-      eyebrow: '04 — Лаборатория',
-      title: 'Студия генерации фото и видео',
-      subtitle:
-        'Рабочий интерфейс к моделям Higgsfield через официальный серверный SDK на Cloudflare Workers.',
-      statusLocked: 'Не подключено',
-      authNote:
-        'Никаких демо-заглушек — только реальные запросы к API. Можно войти по паролю владельца или подключить свой ключ Higgsfield.',
-      ownerModeTab: 'Пароль студии',
-      apiKeyTab: 'Свой API-ключ',
-      connectTitle: 'Подключение к Higgsfield',
-      connectSubtitle:
-        'Укажите пару Key ID и Key Secret из кабинета open.higgsfield.ai. Ключ шифруется на сервере в защищённой сессии и не сохраняется в браузере.',
-      ownerPassphraseLabel: 'Пароль',
-      ownerPassphrasePlaceholder: 'Введите пароль владельца',
-      ownerUnlockBtn: 'Войти',
-      ownerUnavailable:
-        'Вход по паролю владельца на этом сервере не включён. Переключитесь на вкладку «Свой API-ключ», чтобы работать со своим ключом Higgsfield.',
-      keyIdLabel: 'Key ID',
-      keyIdPlaceholder: 'Вставьте Key ID с open.higgsfield.ai',
-      keySecretLabel: 'Key Secret',
-      connectKeyBtn: 'Проверить и войти',
-      connecting: 'Проверяем ключ…',
-      disconnectBtn: 'Выйти',
-      connectedAsOwner: 'Режим владельца',
-      connectedAsKey: 'Ключ подключён',
-      encryptionMissingWarning:
-        'На сервере ещё не задан SESSION_SECRET — шифрование сессии временно недоступно.',
-      creditsTitle: 'Расход и баланс API',
-      creditsExplanation:
-        'API Higgsfield работает с предоплаченного USD-счёта на open.higgsfield.ai. Ниже — ваша реальная статистика за 30 дней и расчёт цены перед запуском.',
-      manageBalanceLink: 'Пополнить баланс на open.higgsfield.ai',
-      usageCompleted: 'Генераций (30 дн.)',
-      usageEstimatedUsd: 'Расход (30 дн.)',
-      refreshUsage: 'Обновить',
-      modeImage: 'Изображение',
-      modeVideo: 'Видео',
-      modelLabel: 'Модель',
-      promptLabel: 'Описание сцены (промпт)',
-      promptPlaceholder: 'Опишите кадр, объект, свет и движение камеры…',
-      aspectRatioLabel: 'Формат',
-      durationLabel: 'Длина',
-      resolutionLabel: 'Качество',
-      estimateBtn: 'Рассчитать цену',
-      estimating: 'Считаем…',
-      estimatedCostLabel: 'Оценка запуска',
-      generateBtn: 'Запустить генерацию',
-      submitting: 'Отправка…',
-      cancelBtn: 'Отменить',
-      historyTitle: 'История в этом браузере',
-      historyEmpty: 'Здесь появятся ваши реальные сгенерированные изображения и видео.',
-      clearHistory: 'Очистить',
-      downloadBtn: 'Скачать',
-      openFullBtn: 'Открыть',
-      statusLabels: {
-        queued: 'В очереди',
-        in_progress: 'Генерация…',
-        completed: 'Готово',
-        failed: 'Ошибка',
-        nsfw: 'Скрыто фильтром',
-      },
-      sdkDisclosure: '@higgsfield/client v2 · Cloudflare Workers',
-    },
     thinking: {
-      eyebrow: '05 — Заметки',
+      eyebrow: '04 — Заметки',
       headline: 'Как я подхожу к задачам и продуктам.',
       subtitle: 'Короткие практические выводы из работы с данными, маркетингом и первыми своими проектами.',
       principleLabel: 'Коротко',
@@ -952,7 +830,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           title: 'Выпускать малыми шагами',
           summary: 'Живая первая версия полезнее идеальной презентации.',
           editorial:
-            'Будь то веб-сервис или печатная NFC-подставка — когда даёшь реальную вещь человеку в руки, за десять минут узнаёшь больше, чем за месяц теоретических споров.',
+            'Будь то веб-сервис, 3D-мир для детей или печатная NFC-подставка — когда даёшь реальную вещь человеку в руки, за десять минут узнаёшь больше, чем за месяц теоретических споров.',
           principle: 'Собрать рабочую версию, показать людям, докрутить.',
           tags: ['Прототипы', 'Итерации'],
         },
@@ -969,7 +847,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       ],
     },
     contact: {
-      eyebrow: '06 — Контакты',
+      eyebrow: '05 — Контакты',
       headline: 'Есть идея, задача или повод познакомиться? Напишите.',
       text: 'Всегда рад пообщаться с ребятами из продукта, аналитики и разработки — обсудить идею, совместный проект или задачи на стыке данных и маркетинга.',
       contactBtn: 'Написать сообщение',
@@ -988,8 +866,8 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         topics: [
           'Идея или совместный проект',
           'Инициатива Light of Israel',
+          'GrooveTags / Safari.online / Yofi3D',
           'Аналитика данных и маркетинг',
-          'GrooveTags / Yofi3D',
           'Просто познакомиться',
         ],
         messageLabel: 'Сообщение',
