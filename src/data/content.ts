@@ -235,11 +235,11 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         },
         {
           index: '03',
-          title: 'Web, 3D & Physical Products',
-          subtitle: 'Hands-on building',
+          title: 'Digital Products & 3D Printing',
+          subtitle: 'From idea to finished product',
           description:
-            'Writing TypeScript, React, and Three.js apps, wiring backends, and combining 3D printing with NFC to create tangible products.',
-          tags: ['TypeScript', 'React · Three.js', '3D Printing'],
+            'Creating web services and interactive digital projects while combining multi-color 3D printing with NFC tags and custom objects.',
+          tags: ['Web Products', '3D Printing', 'NFC'],
         },
         {
           index: '04',
@@ -395,15 +395,15 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           accentSoft: 'rgba(79, 139, 255, 0.16)',
           shortDescription:
             'Currently in development: an interactive 3D family web experience where a child colors an animal on paper or screen, scans it, and watches their drawing come alive inside a 3D savanna.',
-          focus: ['Interactive 3D (Three.js)', 'Paper-to-3D scanner', 'Family & kids edutainment'],
-          tags: ['In Development', 'Three.js', 'WebGL', 'Computer Vision', 'Web Audio API', 'Family'],
+          focus: ['Interactive 3D world', 'Paper-to-3D scanner', 'Family & kids play'],
+          tags: ['In Development', 'Interactive 3D', 'Paper Scanner', 'Savanna Soundscape', 'Family'],
           caseStudy: {
             overview:
               'Safari.online turns children’s hand-colored animal sheets into living 3D characters roaming an interactive African savanna in the browser, on tablets, or on a big TV screen.',
             problem:
               'Kids love coloring on real paper, while most screen games are passive. Connecting hands-on drawing with an immediate living 3D world turns creativity into shared family play.',
             approach:
-              'Developing a browser-based Three.js world with 16 animated savanna species, corner-marker paper scanning to project custom textures onto 3D models, procedural Web Audio savanna soundscapes, and QR second-screen mode.',
+              'Developing a browser-based 3D world with 16 animated savanna species, corner-marker paper scanning to bring custom drawings into 3D, live savanna music and nature sounds, and a QR second-screen TV mode.',
             highlights: [
               'Scan a printed & colored A4 animal sheet or color directly on screen to spawn it in 3D',
               '16 animated savanna animals walking, grazing, drinking by the river, and chasing treats',
@@ -597,11 +597,11 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
         },
         {
           index: '03',
-          title: 'Веб, интерактивное 3D и печать',
-          subtitle: 'Руками в коде и железе',
+          title: 'Цифровые продукты и 3D-печать',
+          subtitle: 'От идеи до готовой вещи',
           description:
-            'Пишу веб-приложения на TypeScript, React и Three.js, а параллельно соединяю многоцветную 3D-печать с NFC-метками.',
-          tags: ['TypeScript', 'React · Three.js', '3D-печать'],
+            'Создаю веб-сервисы и интерактивные проекты, а параллельно соединяю многоцветную 3D-печать с персонализацией и NFC-метками.',
+          tags: ['Цифровые продукты', '3D-печать', 'NFC'],
         },
         {
           index: '04',
@@ -757,15 +757,15 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
           accentSoft: 'rgba(79, 139, 255, 0.16)',
           shortDescription:
             'Сейчас в разработке: семейный интерактивный 3D-проект. Ребёнок раскрашивает шаблон животного на бумаге или экране, сканирует лист — и его рисунок оживает в 3D-саванне.',
-          focus: ['Интерактивное 3D (Three.js)', 'Оживление бумажных рисунков', 'Семейный проект'],
-          tags: ['В разработке', 'Three.js', 'WebGL', 'CV-сканер листа', 'Web Audio API', 'Для детей'],
+          focus: ['Интерактивный 3D-мир', 'Оживление бумажных рисунков', 'Семейный проект'],
+          tags: ['В разработке', 'Интерактивное 3D', 'Сканер рисунка', 'Звуки саванны', 'Для детей'],
           caseStudy: {
             overview:
               'Safari.online превращает раскрашенные детьми бумажные шаблоны животных в живых 3D-обитателей африканской саванны в браузере, на iPad или большом экране телевизора.',
             problem:
               'Детям важно рисовать руками на настоящей бумаге, а большинство игр на экране пассивны. Связка бумажной раскраски с живым 3D-миром превращает творчество в общую семейную игру.',
             approach:
-              'Разрабатываю веб-мир на Three.js: 16 анимированных видов животных саванны, распознавание раскрашенного листа A4 по угловым меткам с переносом текстуры на 3D-модель, процедурный звук саванны через Web Audio API и вывод на ТВ по QR-коду.',
+              'Создаётся интерактивный 3D-мир в браузере: 16 видов животных саванны, сканирование раскрашенного листа A4 камерой с переносом рисунка на 3D-персонажа, живые звуки природы и африканских инструментов и вывод на ТВ по QR-коду.',
             highlights: [
               'Сканирование бумажной раскраски A4 камерой или раскрашивание прямо на экране',
               '16 животных саванны с живым поведением: гуляют, пьют у реки и бегут за угощением',
