@@ -170,9 +170,9 @@ export const VERIFIED_LINKS = {
 export const SITE_COPY: Record<Lang, SiteCopy> = {
   en: {
     meta: {
-      title: 'Dan Tsurev — Product Builder, Data & Projects',
+      title: 'Dan Tsurev — Aspiring Entrepreneur & Marketing Analyst',
       description:
-        'Dan Tsurev — aspiring entrepreneur and product builder in Tel Aviv working across data analytics, marketing tools, interactive 3D, and AI.',
+        'Dan Tsurev — aspiring entrepreneur and marketing analyst in Tel Aviv. Projects: Light of Israel, Yofi3D, GrooveTags, Safari.online.',
     },
     nav: {
       about: 'About',
@@ -193,7 +193,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       name: 'Dan Tsurev',
       headlineLine1: "I don't just follow ideas.",
       headlineLine2: 'I build them.',
-      subtitle: 'Aspiring entrepreneur, product builder, and data analyst.',
+      subtitle: 'Aspiring entrepreneur and marketing analyst.',
       supporting:
         'Based in Israel. I started in web and marketing analytics, and today I design and build practical projects—from link attribution and interactive 3D worlds to custom 3D-printed objects.',
       orbitKeywords: ['BUSINESS', 'IDEAS', 'AI', 'DATA', 'GROWTH'],
@@ -532,9 +532,9 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
   },
   ru: {
     meta: {
-      title: 'Дан Цурев — Продукты, данные и проекты',
+      title: 'Дан Цурев — Начинающий предприниматель и маркетинговый аналитик',
       description:
-        'Дан Цурев — начинающий предприниматель, аналитик данных и создатель цифровых продуктов из Тель-Авива. Light of Israel, Yofi3D, GrooveTags, Safari.online.',
+        'Дан Цурев — начинающий предприниматель и маркетинговый аналитик из Тель-Авива. Light of Israel, Yofi3D, GrooveTags, Safari.online.',
     },
     nav: {
       about: 'Обо мне',
@@ -555,7 +555,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       name: 'Дан Цурев',
       headlineLine1: 'Не просто собираю идеи.',
       headlineLine2: 'Делаю из них продукты.',
-      subtitle: 'Начинающий предприниматель, аналитик данных и создатель продуктов.',
+      subtitle: 'Начинающий предприниматель и маркетинговый аналитик.',
       supporting:
         'Живу в Израиле. Начинал с веб- и маркетинговой аналитики, а сейчас шаг за шагом создаю собственные прикладные проекты — от социальных инициатив и интерактивных 3D-миров до сервиса умных ссылок и 3D-печати.',
       orbitKeywords: ['БИЗНЕС', 'ИДЕИ', 'ИИ', 'ДАННЫЕ', 'РОСТ'],

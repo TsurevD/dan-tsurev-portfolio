@@ -11,11 +11,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'Dan Tsurev — Product Builder, Data & Projects' },
+      { title: 'Dan Tsurev — Aspiring Entrepreneur & Marketing Analyst' },
       {
         name: 'description',
         content:
-          'Dan Tsurev — aspiring entrepreneur and product builder in Tel Aviv working across data analytics, marketing tech, 3D printing, and AI.',
+          'Dan Tsurev — aspiring entrepreneur and marketing analyst in Tel Aviv. Projects: Light of Israel, Yofi3D, GrooveTags, Safari.online.',
       },
       { name: 'theme-color', content: '#09090D' },
       { property: 'og:type', content: 'website' },
@@ -38,7 +38,7 @@ export const Route = createRootRoute({
       {
         name: 'twitter:description',
         content:
-          'Aspiring entrepreneur and product builder in Israel. GrooveTags, Light of Israel, Yofi3D.',
+          'Aspiring entrepreneur and marketing analyst in Israel. Light of Israel, Yofi3D, GrooveTags, Safari.online.',
       },
     ],
     links: [
