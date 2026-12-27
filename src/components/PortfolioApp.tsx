@@ -187,7 +187,7 @@ export function PortfolioApp() {
 
   return (
     <div ref={rootRef} className="relative min-h-screen overflow-x-clip bg-[#09090D] text-[#F5F7FF]">
-      <LoadingCurtain copy={copy.loader} />
+      <LoadingCurtain copy={copy.loader} name={copy.hero.name} />
       <div aria-hidden="true" className="grain-overlay" />
 
       <Navbar
@@ -321,7 +321,7 @@ export function PortfolioApp() {
                   >
                     <img
                       src="/images/dan-tsurev.webp"
-                      alt="Dan Tsurev"
+                      alt={copy.hero.name}
                       loading="eager"
                       className="h-full w-full object-contain object-bottom"
                     />

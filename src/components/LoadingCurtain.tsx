@@ -5,7 +5,13 @@ import type { SiteCopy } from '@/data/content'
  * Brief kinetic intro curtain that sweeps away once hydrated.
  * Content remains fully rendered underneath for SSR & SEO.
  */
-export function LoadingCurtain({ copy }: { copy: SiteCopy['loader'] }) {
+export function LoadingCurtain({
+  copy,
+  name,
+}: {
+  copy: SiteCopy['loader']
+  name: string
+}) {
   const [progress, setProgress] = useState(0)
   const [phase, setPhase] = useState<'visible' | 'exit' | 'gone'>('visible')
 
@@ -52,8 +58,8 @@ export function LoadingCurtain({ copy }: { copy: SiteCopy['loader'] }) {
         <div className="font-mono-tech text-[11px] tracking-[0.34em] text-[#8EB4FF]">
           {copy.tagline.toUpperCase()}
         </div>
-        <div className="font-display mt-3 text-4xl font-bold tracking-[-0.04em] text-[#F5F7FF]">
-          DAN TSUREV
+        <div className="font-display mt-3 text-4xl font-bold tracking-[-0.04em] text-[#F5F7FF] uppercase">
+          {name}
         </div>
 
         <div className="mt-8 h-px w-full overflow-hidden bg-white/10">

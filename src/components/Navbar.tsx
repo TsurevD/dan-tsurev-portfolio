@@ -76,7 +76,9 @@ export function Navbar({
             className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#F5F7FF]"
           >
             <span className="h-2 w-2 rounded-full bg-[#245BFF]" />
-            <span className="font-display">Dan Tsurev</span>
+            <span className="font-display">
+              {lang === 'ru' ? 'Дан Цурьев' : 'Dan Tsurev'}
+            </span>
           </a>
 
           <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">

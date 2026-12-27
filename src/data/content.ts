@@ -532,9 +532,9 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
   },
   ru: {
     meta: {
-      title: 'Дан Цурев — Начинающий предприниматель и маркетинговый аналитик',
+      title: 'Дан Цурьев — Начинающий предприниматель и маркетинговый аналитик',
       description:
-        'Дан Цурев — начинающий предприниматель и маркетинговый аналитик из Тель-Авива. Light of Israel, Yofi3D, GrooveTags, Safari.online.',
+        'Дан Цурьев — начинающий предприниматель и маркетинговый аналитик из Тель-Авива. Light of Israel, Yofi3D, GrooveTags, Safari.online.',
     },
     nav: {
       about: 'Обо мне',
@@ -552,7 +552,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
     },
     hero: {
       eyebrow: 'Тель-Авив, Израиль',
-      name: 'Дан Цурев',
+      name: 'Дан Цурьев',
       headlineLine1: 'Не просто собираю идеи.',
       headlineLine2: 'Делаю из них продукты.',
       subtitle: 'Начинающий предприниматель и маркетинговый аналитик.',
@@ -887,7 +887,7 @@ export const SITE_COPY: Record<Lang, SiteCopy> = {
       backToTop: 'Наверх',
     },
     footer: {
-      rights: '© 2026 Дан Цурев',
+      rights: '© 2026 Дан Цурьев',
       location: 'Тель-Авив, Израиль',
       positioning: 'Данные · Маркетинг · Цифровые и физические продукты',
     },
