@@ -788,7 +788,7 @@ export function PortfolioApp() {
         </div>
       </footer>
 
-      <MiniDanRunner lang={lang} />
+      <MiniDanRunner />
 
       <CaseStudyModal
         project={selectedProject}

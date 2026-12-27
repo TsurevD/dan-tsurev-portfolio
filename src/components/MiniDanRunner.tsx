@@ -1,124 +1,129 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { VERIFIED_LINKS, type Lang } from '@/data/content'
+import { useEffect, useRef, useState } from 'react'
 
 /**
- * Playful 3D Mini-Dan character that periodically sprints across the bottom edge of the screen
- * with a bouncy two-step running stride, floor shadow, and hover/tap WhatsApp greeting.
- * Runs reliably even on Windows machines where OS "Animation effects" is disabled.
+ * 6-frame sprite-sheet runner (/images/dan-run-strip.webp, 6 frames of 170x220 = 1020x220).
+ * Preloads & decodes the sprite sheet before launching, then runs completely uninterrupted
+ * from fully off-screen on one side to fully off-screen on the opposite side.
  */
-export function MiniDanRunner({ lang }: { lang: Lang }) {
-  const [running, setRunning] = useState(false)
-  const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr')
-  const [paused, setPaused] = useState(false)
-  const [greeted, setGreeted] = useState(false)
-
-  const containerRef = useRef<HTMLDivElement | null>(null)
+export function MiniDanRunner() {
+  const [ready, setReady] = useState(false)
+  const runnerRef = useRef<HTMLDivElement | null>(null)
   const spriteRef = useRef<HTMLDivElement | null>(null)
   const shadowRef = useRef<HTMLDivElement | null>(null)
-  const runningRef = useRef(false)
-  const pausedRef = useRef(false)
-  const runCountRef = useRef(0)
 
+  // 1. Preload and GPU-decode the 6-frame sprite strip before starting any run
   useEffect(() => {
-    pausedRef.current = paused
-  }, [paused])
+    let cancelled = false
+    const img = new window.Image()
+    img.src = '/images/dan-run-strip.webp'
 
-  const triggerRun = useCallback(() => {
-    if (typeof window === 'undefined') return
-    if (runningRef.current) return
-
-    const nextDir = runCountRef.current % 2 === 0 ? 'ltr' : 'rtl'
-    runCountRef.current += 1
-    runningRef.current = true
-    setDirection(nextDir)
-    setGreeted(false)
-    setPaused(false)
-    setRunning(true)
-  }, [])
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    // Preload sprite so first sprint starts instantaneously without pop-in
-    const preload = new window.Image()
-    preload.src = '/images/dan-runner.webp'
-
-    // First sprint ~3.2s after opening the site
-    const firstTimer = window.setTimeout(() => {
-      triggerRun()
-    }, 3200)
-
-    // Periodic sprint every 24s
-    const interval = window.setInterval(() => {
-      triggerRun()
-    }, 24000)
-
-    // Also sprint when visitor scrolls down into the Contact / Footer zone
-    let bottomTriggered = false
-    const onScroll = () => {
-      const scrolledTo = window.scrollY + window.innerHeight
-      const total = document.documentElement.scrollHeight
-      if (!bottomTriggered && total > 1100 && scrolledTo >= total - 260) {
-        bottomTriggered = true
-        triggerRun()
-      }
+    const markReady = () => {
+      if (!cancelled) setReady(true)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
+
+    if (typeof img.decode === 'function') {
+      img
+        .decode()
+        .then(markReady)
+        .catch(() => {
+          img.onload = markReady
+        })
+    } else {
+      img.onload = markReady
+    }
 
     return () => {
-      window.clearTimeout(firstTimer)
-      window.clearInterval(interval)
-      window.removeEventListener('scroll', onScroll)
+      cancelled = true
     }
-  }, [triggerRun])
+  }, [])
 
+  // 2. Continuous lifecycle loop: wait brief pause -> run 100% across viewport -> pause -> repeat
   useEffect(() => {
-    if (!running) return
+    if (!ready) return
 
     let rafId = 0
+    let passCount = 0
+    let state: 'waiting' | 'running' = 'waiting'
+    // Start first full sprint 1.6s after sprite is decoded (right after loading curtain clears)
+    let waitRemaining = 1.6
+    let currentX = -180
+    let startX = -180
+    let endX = 0
+    let distanceTraveled = 0
+    let direction: 1 | -1 = 1
     let lastTime = performance.now()
-    let progress = 0
-    let stridePhase = 0
-    const durationSec = window.innerWidth < 640 ? 4.8 : 6.5
+
+    const beginPass = () => {
+      const vw = window.innerWidth
+      const margin = 150
+      direction = passCount % 2 === 0 ? 1 : -1
+      passCount += 1
+      startX = direction === 1 ? -margin : vw + margin
+      endX = direction === 1 ? vw + margin : -margin
+      currentX = startX
+      distanceTraveled = 0
+      state = 'running'
+
+      if (runnerRef.current) {
+        runnerRef.current.style.opacity = '1'
+        runnerRef.current.style.transform = `translate3d(${currentX}px, 0, 0)`
+      }
+    }
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000)
       lastTime = now
 
-      if (!pausedRef.current) {
-        progress += dt / durationSec
-        stridePhase += dt * 16.0
+      if (document.hidden) {
+        rafId = requestAnimationFrame(tick)
+        return
       }
 
+      if (state === 'waiting') {
+        waitRemaining -= dt
+        if (waitRemaining <= 0) {
+          beginPass()
+        }
+        rafId = requestAnimationFrame(tick)
+        return
+      }
+
+      // Dynamically respect live window width if user resizes mid-run so he ALWAYS clears 100% of screen!
       const vw = window.innerWidth
-      const startX = direction === 'ltr' ? -110 : vw + 110
-      const endX = direction === 'ltr' ? vw + 110 : -110
-      const x = startX + (endX - startX) * progress
+      endX = direction === 1 ? vw + 150 : -150
+      const speedPxPerSec = vw < 640 ? 225 : 295
 
-      const hop = pausedRef.current ? 0 : Math.abs(Math.sin(stridePhase)) * 14
-      const rock = pausedRef.current ? 0 : Math.sin(stridePhase) * 6
-      const forwardLean = pausedRef.current ? 0 : direction === 'ltr' ? 7.5 : -7.5
-      const squashY = pausedRef.current ? 1 : 1 + Math.abs(Math.sin(stridePhase)) * 0.05
-      const flipScaleX = direction === 'ltr' ? 1 : -1
+      const stepPx = speedPxPerSec * dt
+      currentX += stepPx * direction
+      distanceTraveled += stepPx
 
-      if (containerRef.current) {
-        containerRef.current.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`
+      // 6-frame run cycle stepped cleanly by distance (~23px per animation frame => ~12.8 fps stride, zero foot slip!)
+      const frameIdx = Math.floor(distanceTraveled / 23) % 6
+      const bgPosPct = frameIdx * 20 // For 6 equal frames: 0%, 20%, 40%, 60%, 80%, 100%
+
+      if (runnerRef.current) {
+        runnerRef.current.style.transform = `translate3d(${currentX.toFixed(1)}px, 0, 0)`
       }
       if (spriteRef.current) {
-        spriteRef.current.style.transform = `translate3d(0, ${(-hop).toFixed(1)}px, 0) rotate(${(
-          forwardLean + rock
-        ).toFixed(1)}deg) scale(${flipScaleX}, ${squashY.toFixed(3)})`
+        spriteRef.current.style.backgroundPosition = `${bgPosPct}% 0%`
+        spriteRef.current.style.transform = direction === 1 ? 'scaleX(1)' : 'scaleX(-1)'
       }
       if (shadowRef.current) {
-        const shadowScale = pausedRef.current ? 1 : 1 - (hop / 14) * 0.34
-        shadowRef.current.style.transform = `translateX(-50%) scale(${shadowScale.toFixed(2)})`
-        shadowRef.current.style.opacity = `${(0.58 * shadowScale).toFixed(2)}`
+        // Frame 3 is mid-air leap -> slightly tighter shadow
+        const airborne = frameIdx === 3 || frameIdx === 2
+        shadowRef.current.style.transform = `translateX(-50%) scale(${airborne ? 0.82 : 1})`
+        shadowRef.current.style.opacity = airborne ? '0.38' : '0.58'
       }
 
-      if (progress >= 1) {
-        runningRef.current = false
-        setRunning(false)
-        return
+      const finished =
+        (direction === 1 && currentX >= endX) || (direction === -1 && currentX <= endX)
+
+      if (finished) {
+        state = 'waiting'
+        waitRemaining = 14.0 // Rest 14s off-screen, then run all the way across again
+        if (runnerRef.current) {
+          runnerRef.current.style.opacity = '0'
+        }
       }
 
       rafId = requestAnimationFrame(tick)
@@ -126,64 +131,31 @@ export function MiniDanRunner({ lang }: { lang: Lang }) {
 
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [running, direction])
-
-  if (!running) return null
-
-  const bubbleText =
-    lang === 'ru' ? 'Шалом! Написать в WhatsApp 👋' : 'Shalom! Chat on WhatsApp 👋'
+  }, [ready])
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-36 overflow-hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-36 overflow-hidden select-none"
     >
       <div
-        ref={containerRef}
-        onMouseEnter={() => {
-          setPaused(true)
-          setGreeted(true)
-        }}
-        onMouseLeave={() => {
-          setPaused(false)
-        }}
-        className="pointer-events-auto absolute bottom-1.5 left-0 flex flex-col items-center will-change-transform"
-        style={{ transform: 'translate3d(-120px, 0, 0)' }}
+        ref={runnerRef}
+        className=" absolute bottom-1.5 left-0 will-change-transform"
+        style={{ opacity: 0, transform: 'translate3d(-180px, 0, 0)' }}
       >
-        {greeted && (
-          <a
-            href={VERIFIED_LINKS.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mb-1.5 whitespace-nowrap rounded-full border border-[#397BFF]/50 bg-[#0C0E14]/95 px-3 py-1 text-[11px] font-medium text-[#F5F7FF] shadow-lg transition hover:bg-[#245BFF]"
-          >
-            {bubbleText}
-          </a>
-        )}
-
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={() => {
-            setGreeted(true)
-            setPaused((p) => !p)
+        <div
+          ref={spriteRef}
+          className="h-[104px] w-[80px] bg-no-repeat drop-shadow-[0_6px_14px_rgba(36,91,255,0.28)] sm:h-[122px] sm:w-[94px]"
+          style={{
+            backgroundImage: "url('/images/dan-run-strip.webp')",
+            backgroundSize: '600% 100%',
+            backgroundPosition: '0% 0%',
           }}
-          className="relative cursor-pointer focus:outline-none"
-        >
-          <div ref={spriteRef} className="origin-bottom will-change-transform">
-            <img
-              src="/images/dan-runner.webp"
-              alt=""
-              draggable={false}
-              className="h-20 w-auto select-none drop-shadow-[0_6px_14px_rgba(36,91,255,0.35)] sm:h-24"
-            />
-          </div>
-
-          <div
-            ref={shadowRef}
-            className="pointer-events-none absolute -bottom-0.5 left-1/2 h-2 w-12 -translate-x-1/2 rounded-full bg-black/75 blur-[2px]"
-          />
-        </button>
+        />
+        <div
+          ref={shadowRef}
+          className="absolute -bottom-0.5 left-1/2 h-2 w-12 -translate-x-1/2 rounded-full bg-black/75 blur-[2px]"
+        />
       </div>
     </div>
   )
